@@ -4,24 +4,31 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B85A30' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='2.2' fill='%23B85A30' stroke='none'/%3E%3Cpath d='M12 14.5V21'/%3E%3Cpath d='M8.5 8.5a5 5 0 0 1 7 0'/%3E%3Cpath d='M5.6 5.6a9 9 0 0 1 12.8 0'/%3E%3Cpath d='M8.5 15.5a5 5 0 0 1-1.6-3.6M15.5 15.5a5 5 0 0 0 1.6-3.6'/%3E%3C/svg%3E" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23BC5F30' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='2.2' fill='%23BC5F30' stroke='none'/%3E%3Cpath d='M12 14.5V21'/%3E%3Cpath d='M8.5 8.5a5 5 0 0 1 7 0'/%3E%3Cpath d='M5.6 5.6a9 9 0 0 1 12.8 0'/%3E%3Cpath d='M8.5 15.5a5 5 0 0 1-1.6-3.6M15.5 15.5a5 5 0 0 0 1.6-3.6'/%3E%3C/svg%3E" />
     <title>Odczyt</title>
     <style>
       :root{
-        --bg:#F7F4EC; --paper:#FCFAF3; --paper2:#FFFEF9; 
-        --coverbg:#EDEBE0; --ink:#2B2B26; --muted:#716D5F; --faint:#98937F;
-        --orange:#B85A30; --orange-d:#A34E27; --green:#3D5648; --green-d:#32473B;
-        --sage:#7E8F83; --line:#E3DED0; --line2:#D8D2BF; --chip:#E9E7DA;
+        /* 官网 / 合集 / 教程 */
+        --bg:#FAF8F0; --card:#FFFEF9; --band:#EFEEE3; --side:#F3F0E4;
+        --ink:#232B26; --body:#5F6B62; --faint:#8A9287;
+        --orange:#BC5F30; --orange-d:#A34E27; --green:#334F40; --green-d:#2A4235;
+        --sage:#93A393; --line:#DDD9C9; --chip:#ECE9DB;
+        /* 工作区 / 播放器 / 抽屉 / 登录 */
+        --ws-bg:#FFFBEF; --ws-card:#FFFFFF; --ws-line:#F3E5C0; --ws-line2:#EAD9A8;
+        --amber:#F59E0B; --amber-soft:#FEF3C7; --amber-pale:#FFFBEB;
+        --slate:#475569; --slate-d:#334155; --slate-faint:#94A3B8;
+        --grad:linear-gradient(135deg,#F59E0B,#EA580C);
         --serif:Georgia,"Songti SC","Noto Serif CJK SC","STSong",SimSun,serif;
         --sans:"PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",-apple-system,system-ui,sans-serif;
+        --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
       }
       *{box-sizing:border-box}
       html{scroll-behavior:smooth}
-      body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:400;
+      body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;
         -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
         padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
-      button{font-family:inherit;font-weight:400;cursor:pointer;border:0;background:none;color:inherit;min-height:36px}
-      input{font-family:inherit}
+      button{font-family:inherit;font-weight:300;cursor:pointer;border:0;background:none;color:inherit;min-height:36px}
+      input{font-family:inherit;font-weight:300}
       a{color:inherit}
       h1,h2,h3{font-weight:500}
       b,strong{font-weight:500}
@@ -29,65 +36,55 @@
       .view.active{display:block}
       :focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 
-      /* ---------- 首页框架 ---------- */
-      .app{display:flex;min-height:100vh}
-      .sidebar{flex:0 0 232px;width:232px;border-right:1px solid var(--line);
-        padding:30px 24px;position:sticky;top:0;height:100vh;background:#F5F2E9}
-      .logo{display:flex;align-items:center;gap:9px;font-family:var(--serif);
-        font-size:25px;font-weight:500;letter-spacing:-.01em;padding:4px 2px;text-align:left}
+      .logo{display:inline-flex;align-items:center;gap:10px;font-family:var(--serif);
+        font-size:32px;font-weight:500;letter-spacing:-.01em;padding:4px 2px;text-align:left;color:var(--ink)}
       .logo svg{flex:0 0 auto}
-      .side-nav{margin-top:34px;display:flex;flex-direction:column;gap:6px}
-      .side-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;
-        padding:11px 14px;border-radius:10px;font-size:14.5px;color:#4A473C;line-height:1.45}
-      .side-item:hover{background:#EEEADB}
-      .side-item.on{background:#E8EBDD;border:1px solid #DCE0CC;color:var(--green);font-weight:500}
-      .side-item .arrow{margin-left:auto;color:var(--faint)}
-      .main{flex:1;min-width:0;padding:46px 48px 90px}
-      .inner{max-width:980px;margin:0 auto}
-      .hero-row{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
-      h1.hero{font-family:var(--serif);font-size:45px;font-weight:500;line-height:1.35;margin:0;letter-spacing:.015em}
+
+      /* ---------- 首页 ---------- */
+      .topbar{height:78px;display:flex;align-items:center;justify-content:space-between;
+        padding:0 clamp(20px,4vw,48px);border-bottom:1px solid var(--line)}
+      .top-btn{background:var(--orange);color:#FFF8EF;font-size:15px;font-weight:400;
+        padding:12px 22px;border-radius:11px;box-shadow:0 6px 16px rgba(188,95,48,.20)}
+      .top-btn:hover{background:var(--orange-d)}
+      .home-main{max-width:1080px;margin:0 auto;padding:52px clamp(20px,4vw,48px) 90px}
+      h1.hero{font-family:var(--serif);font-size:44px;font-weight:500;line-height:1.4;margin:0;letter-spacing:.01em}
       h1.hero .accent{color:var(--orange)}
-      .history-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;
-        background:var(--orange);color:#FFF8EF;font-size:14.5px;font-weight:400;
-        padding:13px 20px;border-radius:11px;box-shadow:0 6px 16px rgba(184,90,48,.22)}
-      .history-btn:hover{background:var(--orange-d)}
-      .hero-sub{margin:16px 0 0;font-size:15.5px;color:var(--muted)}
-      .linkbar{margin-top:28px;background:var(--paper2);border:1px solid var(--line2);
-        border-radius:13px;padding:8px;display:flex;align-items:center;gap:8px;
-        box-shadow:0 2px 10px rgba(90,80,55,.05)}
-      .linkbar .lic{margin-left:10px;color:var(--faint);flex:0 0 auto;display:flex}
-      .linkbar input{flex:1;min-width:0;border:0;background:transparent;font-size:15.5px;
-        color:var(--ink);outline:none;min-height:40px}
+      .hero-sub{margin:16px 0 0;font-size:20px;color:var(--body)}
+      .linkbar{margin-top:30px;background:#fff;border:1px solid var(--line);border-radius:18px;
+        min-height:88px;padding:14px;display:flex;align-items:center;gap:10px;
+        box-shadow:0 2px 12px rgba(90,80,55,.05)}
+      .linkbar .lic{margin-left:12px;color:var(--faint);flex:0 0 auto;display:flex}
+      .linkbar input{flex:1;min-width:0;border:0;background:transparent;font-size:17px;
+        color:var(--ink);outline:none;min-height:44px}
       .linkbar input::placeholder{color:#A8A38F}
-      .start-btn{flex:0 0 auto;background:var(--sage);color:#fff;font-size:14.5px;font-weight:400;
-        padding:11px 20px;border-radius:9px;display:inline-flex;align-items:center;gap:8px}
+      .start-btn{flex:0 0 auto;background:var(--sage);color:#fff;font-size:15.5px;font-weight:400;
+        padding:14px 24px;border-radius:11px;display:inline-flex;align-items:center;gap:8px}
       .start-btn.ready{background:var(--green)}
       .start-btn.ready:hover{background:var(--green-d)}
-      .start-btn:disabled{cursor:not-allowed;opacity:.92}
-      .icon-btn{flex:0 0 auto;width:42px;height:42px;border-radius:9px;background:var(--chip);
-        display:inline-flex;align-items:center;justify-content:center;color:#5C594C;font-size:17px}
-      .icon-btn:hover{background:#DEDCCB}
-      .sec-title{font-size:20px;font-weight:500;margin:38px 0 18px}
+      .start-btn:disabled{cursor:not-allowed}
+      .help-btn{flex:0 0 auto;width:48px;height:48px;border-radius:11px;background:var(--chip);
+        display:inline-flex;align-items:center;justify-content:center;color:#5C594C;font-size:19px}
+      .help-btn:hover{background:#E0DCC9}
+      .sec-title{font-family:var(--sans);font-size:32px;font-weight:600;margin:46px 0 22px;letter-spacing:.01em}
 
-      /* ---------- 推荐卡 ---------- */
-      .cards{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-      .card{background:var(--paper);border:1px solid var(--line);border-radius:17px;
+      .cards{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+      .card{background:var(--card);border:1px solid var(--line);border-radius:20px;
         overflow:hidden;display:flex;flex-direction:column}
-      .cover-area{background:var(--coverbg);height:252px;display:flex;align-items:center;justify-content:center}
-      .cover{width:206px;height:206px;box-shadow:0 4px 18px rgba(60,55,40,.14);overflow:hidden;position:relative;flex:0 0 auto}
-      .card-body{padding:20px 22px 18px;display:flex;flex-direction:column;flex:1}
-      .pod-name{font-size:12.5px;color:var(--muted)}
-      .ep-title{font-family:var(--serif);font-size:19.5px;font-weight:500;line-height:1.4;margin:8px 0 0}
-      .ep-cn{font-size:13.5px;color:#57544A;margin-top:7px}
-      .ep-desc{font-size:13.5px;color:var(--muted);line-height:1.7;margin:11px 0 0}
-      .card .spacer{flex:1;min-height:18px}
-      .listen-btn{width:100%;background:var(--green);color:#F4F1E6;font-size:14.5px;font-weight:400;
-        padding:13px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:9px}
+      .cover-area{background:var(--band);height:264px;display:flex;align-items:center;justify-content:center}
+      .cover{width:210px;height:210px;box-shadow:0 4px 18px rgba(60,55,40,.14);overflow:hidden;position:relative;flex:0 0 auto}
+      .card-body{padding:22px 24px 18px;display:flex;flex-direction:column;flex:1}
+      .pod-name{font-size:13px;color:var(--body)}
+      .ep-title{font-family:var(--serif);font-size:26px;font-weight:500;line-height:1.4;margin:9px 0 0}
+      .ep-cn{font-size:15px;color:var(--body);margin-top:8px}
+      .ep-desc{font-size:16.5px;color:var(--body);line-height:1.7;margin:12px 0 0}
+      .card .spacer{flex:1;min-height:20px}
+      .listen-btn{width:100%;background:var(--green);color:#F4F1E6;font-size:15.5px;font-weight:400;
+        padding:15px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:9px}
       .listen-btn:hover{background:var(--green-d)}
-      .more-btn{width:100%;background:var(--orange);color:#FFF8EF;font-size:14.5px;font-weight:400;
-        padding:13px;border-radius:9px;margin-top:10px}
+      .more-btn{width:100%;background:var(--orange);color:#FFF8EF;font-size:15.5px;font-weight:500;
+        padding:15px;border-radius:10px;margin-top:11px}
       .more-btn:hover{background:var(--orange-d)}
-      .orig-btn{align-self:flex-start;margin-top:8px;padding:6px 2px;font-size:13px;color:var(--muted);
+      .orig-btn{align-self:flex-start;margin-top:9px;padding:6px 2px;font-size:13.5px;color:var(--body);
         display:inline-flex;gap:5px;align-items:center;text-decoration:none}
       .orig-btn:hover{color:var(--orange)}
 
@@ -112,209 +109,300 @@
         font-size:34px;padding:3px 14px;letter-spacing:.02em}
       .cov-doac .sub{font-size:10.5px;letter-spacing:.22em;color:#D8D8D8}
 
-      /* ---------- 通用页面 ---------- */
-      .page{max-width:900px;margin:0 auto;padding:34px 24px 90px}
-      .back-btn{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--muted);
-        padding:8px 12px 8px 4px;border-radius:8px}
-      .back-btn:hover{color:var(--orange)}
-      .page h2{font-family:var(--serif);font-size:34px;font-weight:500;margin:14px 0 0}
-      .page .lead{color:var(--muted);font-size:15.5px;line-height:1.75;margin:14px 0 0}
+      /* ---------- 合集页 ---------- */
+      .coll-app{display:flex;min-height:100vh}
+      .coll-side{flex:0 0 260px;width:260px;background:var(--side);border-right:1px solid var(--line);
+        padding:24px;position:sticky;top:0;height:100vh}
+      .coll-side .logo{font-size:29px}
+      .coll-back{margin-top:30px;width:100%;min-height:48px;background:var(--chip);color:var(--green);
+        font-size:15px;font-weight:400;border-radius:14px;display:flex;align-items:center;
+        justify-content:center;gap:8px;padding:13px 16px}
+      .coll-back:hover{background:#E0DCC9}
+      .coll-main{flex:1;min-width:0;padding:56px clamp(24px,4vw,56px) 90px}
+      .coll-inner{max-width:1020px;margin:0 auto}
+      .coll-eyebrow{font-size:13.5px;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+      .coll-title{font-family:var(--serif);font-size:60px;font-weight:500;line-height:1.18;margin:14px 0 0;letter-spacing:-.01em}
+      .coll-title .accent{color:var(--orange)}
+      .coll-sub{font-size:17px;color:var(--body);margin:16px 0 0}
+      .coll-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px}
+      .coll-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;
+        overflow:hidden;display:flex;flex-direction:column}
+      .coll-band{position:absolute;top:20px;right:24px}
+      .coll-num{font-family:var(--serif);font-size:27px;font-weight:500;color:var(--orange)}
+      .coll-body{padding:26px 26px 18px;display:flex;flex-direction:column;flex:1}
+      .coll-date{font-size:14px;color:var(--faint)}
+      .coll-ep-title{font-family:var(--serif);font-size:25.5px;font-weight:500;line-height:1.4;margin:10px 0 0;padding-right:52px}
+      .coll-desc{font-size:16.5px;color:var(--body);line-height:1.7;margin:12px 0 0}
+      .coll-body .spacer{flex:1;min-height:22px}
+      .coll-mobile-bar{display:none}
 
-      /* 合集 */
-      .coll-head{display:flex;gap:22px;align-items:center;margin-top:16px;flex-wrap:wrap}
-      .coll-head .cover{width:132px;height:132px}
-      .coll-head .cov-money{padding:12px}
-      .coll-head .cov-money .brand{font-size:8px}
-      .coll-head .cov-money .dollar{font-size:24px;margin-top:4px}
-      .coll-head .cov-money .big{font-size:18px}
-      .coll-head .cov-money .sub{font-size:8.5px;letter-spacing:.22em}
-      .coll-head .cov-money .host{display:none}
-      .coll-head h2{margin:0}
-      .coll-meta{color:var(--muted);font-size:14px;margin-top:9px}
-      .ep-list{margin-top:34px;display:flex;flex-direction:column;gap:12px}
-      .ep-row{background:var(--paper);border:1px solid var(--line);border-radius:14px;
-        padding:17px 20px;display:flex;align-items:center;gap:18px}
-      .ep-idx{font-family:var(--serif);font-size:19px;color:var(--faint);flex:0 0 30px;text-align:center}
-      .ep-info{flex:1;min-width:0}
-      .ep-info .t{font-family:var(--serif);font-size:17.5px;font-weight:500;line-height:1.4}
-      .ep-info .m{font-size:13px;color:var(--muted);margin-top:5px}
-      .ep-listen{flex:0 0 auto;background:var(--green);color:#F4F1E6;font-size:13.5px;font-weight:400;
-        padding:10px 17px;border-radius:8px;display:inline-flex;gap:7px;align-items:center}
-      .ep-listen:hover{background:var(--green-d)}
-
-      /* 教程 */
-      .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}
-      .step{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:22px}
-      .step .n{width:34px;height:34px;border-radius:50%;background:var(--orange);color:#fff;
-        display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
-      .step h3{font-family:var(--serif);font-size:18px;margin:15px 0 0}
-      .step p{color:var(--muted);font-size:14px;line-height:1.75;margin:9px 0 0}
-      .tut-sec{margin-top:40px;background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:26px 28px}
+      /* ---------- 教程页 ---------- */
+      .tut-main{max-width:1080px;margin:0 auto;padding:36px clamp(20px,4vw,48px) 90px}
+      .tut-back{display:inline-flex;align-items:center;gap:7px;font-size:15.5px;color:var(--green);
+        font-weight:400;padding:8px 12px 8px 2px;border-radius:8px}
+      .tut-back:hover{color:var(--orange)}
+      .tut-eyebrow{margin-top:34px;font-size:13.5px;letter-spacing:.14em;color:var(--orange);
+        text-transform:uppercase;font-weight:500}
+      .tut-title{font-family:var(--serif);font-size:44px;font-weight:500;line-height:1.35;margin:14px 0 0}
+      .tut-title .accent{color:var(--orange)}
+      .tut-sub{font-size:20px;color:var(--body);line-height:1.7;margin:16px 0 0;max-width:760px}
+      .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+      .step{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px}
+      .step .n{width:46px;height:46px;border-radius:50%;background:#E3E8D8;color:var(--green);
+        display:flex;align-items:center;justify-content:center;font-family:var(--serif);
+        font-weight:500;font-size:20px}
+      .step h3{font-family:var(--serif);font-size:26px;margin:18px 0 0}
+      .step p{color:var(--body);font-size:18px;line-height:1.75;margin:11px 0 0}
+      .tut-sec{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px}
       .tut-sec .k{font-family:Georgia,serif;color:var(--orange);font-size:15px;font-weight:500;letter-spacing:.12em}
-      .tut-sec h3{font-family:var(--serif);font-size:21px;margin:8px 0 0}
-      .tut-sec p,.tut-sec li{color:#55524A;font-size:14.5px;line-height:1.85}
-      .tut-sec ul{margin:10px 0 0;padding-left:20px}
-      .tut-sec code{background:#EFEAD9;padding:2px 7px;border-radius:6px;font-size:13px;word-break:break-all}
+      .tut-sec h3{font-family:var(--serif);font-size:24px;margin:9px 0 0}
+      .tut-sec p,.tut-sec li{color:var(--body);font-size:16.5px;line-height:1.8}
+      .tut-sec ul{margin:12px 0 0;padding-left:20px}
+      .tut-sec code{background:var(--band);padding:2px 7px;border-radius:6px;font-size:13.5px;word-break:break-all}
 
-      /* ---------- 工作区 ---------- */
-      .ws{max-width:980px;margin:0 auto;padding:26px 24px 90px}
-      .ws-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-      .ws-head .logo{font-size:21px}
-      .ws-head .spacer{flex:1}
-      .guest-badge{background:#E8EBDD;border:1px solid #DCE0CC;color:var(--green);
-        font-size:13px;font-weight:400;padding:7px 14px;border-radius:999px}
-      .ghost-btn{font-size:14px;color:#55524A;padding:9px 14px;border-radius:9px;border:1px solid var(--line2);background:var(--paper)}
-      .ghost-btn:hover{color:var(--orange);border-color:var(--orange)}
-      .login-btn{background:var(--green);color:#F4F1E6;font-size:14px;font-weight:400;padding:10px 18px;border-radius:9px}
-      .login-btn:hover{background:var(--green-d)}
-      .ws .linkbar{margin-top:24px}
-      .empty{margin-top:96px;text-align:center;padding:0 16px}
-      .empty .ring{width:92px;height:92px;margin:0 auto;border-radius:50%;background:#EFEAD9;
-        display:flex;align-items:center;justify-content:center;color:var(--orange)}
-      .empty h2{font-family:var(--serif);font-size:27px;font-weight:500;margin:26px 0 0}
-      .empty p{color:var(--muted);font-size:15px;line-height:1.8;margin:13px auto 0;max-width:460px}
-      .empty .tut-link{margin-top:22px;color:var(--orange);font-size:14.5px;font-weight:400;padding:10px 16px}
-      .empty .tut-link:hover{text-decoration:underline}
+      /* ---------- 工作区（浅黄系统） ---------- */
+      #view-workspace{background:var(--ws-bg);min-height:100vh;font-family:var(--sans)}
+      .ws{max-width:1040px;margin:0 auto;padding:20px clamp(16px,3.5vw,36px) 90px}
+      .ws-top{display:flex;align-items:center;gap:12px}
+      .guest-badge{font-size:14.5px;color:var(--slate);font-weight:400;padding:8px 4px}
+      .ws-home{margin:0 auto;font-size:15px;color:var(--slate-d);font-weight:400;
+        display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px}
+      .ws-home:hover{color:#EA580C}
+      .ws-login{flex:0 0 auto;background:var(--amber-soft);color:#B45309;font-size:14.5px;font-weight:500;
+        padding:10px 20px;border-radius:999px;border:1px solid var(--ws-line2)}
+      .ws-login:hover{background:#FDE68A}
+      .ws-toolbar{position:relative;margin-top:18px;display:flex;align-items:center;gap:10px}
+      .tool-btn{flex:0 0 auto;width:50px;height:50px;border-radius:14px;display:inline-flex;
+        align-items:center;justify-content:center;color:var(--slate)}
+      .tool-btn.burger{background:#fff;border:1px solid var(--ws-line);box-shadow:0 1px 5px rgba(180,140,40,.08)}
+      .tool-btn.bulb{background:var(--amber-soft);color:#D97706;border:1px solid var(--ws-line2)}
+      .tool-btn:hover{color:#EA580C}
+      .ws-inputbar{flex:1;min-width:0;background:#fff;border:1px solid var(--ws-line);border-radius:999px;
+        padding:6px 6px 6px 20px;display:flex;align-items:center;gap:8px;
+        box-shadow:0 1px 6px rgba(180,140,40,.08)}
+      .ws-inputbar input{flex:1;min-width:0;border:0;background:transparent;font-size:15.5px;
+        color:var(--slate-d);outline:none;min-height:40px}
+      .ws-inputbar input::placeholder{color:var(--slate-faint)}
+      .ws-translate{flex:0 0 auto;background:#E2E8F0;color:#64748B;font-size:14.5px;font-weight:500;
+        padding:11px 22px;border-radius:999px}
+      .ws-translate.ready{background:var(--grad);color:#fff}
+      .ws-translate:disabled{cursor:not-allowed}
 
-      /* 翻译中 */
-      .translating{margin:70px auto 0;max-width:520px;background:var(--paper);border:1px solid var(--line);
-        border-radius:18px;padding:38px 36px;text-align:center}
+      /* 小贴士弹层 */
+      .tips-pop{position:absolute;top:calc(100% + 12px);left:60px;z-index:55;width:min(330px,calc(100vw - 32px));
+        background:#fff;border:1px solid var(--ws-line);border-radius:20px;padding:22px 22px 18px;
+        box-shadow:0 18px 44px rgba(160,120,30,.18);display:none}
+      .tips-pop.show{display:block}
+      .tips-pop h2{font-size:18px;font-weight:600;color:#EA580C;margin:0 0 14px}
+      .tips-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:13px}
+      .tips-list li{display:flex;gap:11px;font-size:14.5px;line-height:1.7;color:var(--slate)}
+      .tips-list .n{flex:0 0 auto;width:23px;height:23px;border-radius:50%;background:var(--amber-soft);
+        color:#B45309;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:1px}
+      .tips-list b{color:var(--slate-d)}
+      .tips-list kbd{font-family:var(--mono);font-size:12px;background:#F8FAFC;border:1px solid #E2E8F0;
+        border-bottom-width:2px;border-radius:6px;padding:1px 7px;color:var(--slate-d)}
+      .tips-wx{font-weight:600;color:#B45309;letter-spacing:.02em;word-break:break-all}
+
+      .ws-empty{margin-top:110px;text-align:center;padding:0 16px}
+      .ws-empty .ring{width:96px;height:96px;margin:0 auto;border-radius:50%;background:var(--amber-soft);
+        display:flex;align-items:center;justify-content:center;color:#D97706}
+      .ws-empty h2{font-size:28px;font-weight:600;color:var(--slate-d);margin:28px 0 0}
+      .ws-empty p{color:var(--slate);font-size:15.5px;line-height:1.8;margin:14px auto 0;max-width:480px}
+      .ws-empty .tut-link{margin-top:22px;color:#EA580C;font-size:15px;font-weight:500;padding:10px 16px}
+      .ws-empty .tut-link:hover{text-decoration:underline}
+
+      .translating{margin:80px auto 0;max-width:520px;background:#fff;border:1px solid var(--ws-line);
+        border-radius:28px;padding:40px 36px;text-align:center;box-shadow:0 10px 34px rgba(180,140,40,.10)}
       .spinner{width:58px;height:58px;margin:0 auto;border-radius:50%;
-        border:5px solid #EFE3D2;border-top-color:var(--orange);animation:spin 0.9s linear infinite}
+        border:5px solid var(--amber-soft);border-top-color:var(--amber);animation:spin .9s linear infinite}
       @keyframes spin{to{transform:rotate(360deg)}}
-      .translating h2{font-family:var(--serif);font-size:23px;margin:22px 0 0}
-      .translating .t-title{color:var(--muted);font-size:14px;margin-top:9px;word-break:break-all}
+      .translating h2{font-size:23px;font-weight:600;color:var(--slate-d);margin:22px 0 0}
+      .translating .t-title{color:var(--slate);font-size:14px;margin-top:9px;word-break:break-all}
       .t-steps{margin:28px 0 0;text-align:left;display:flex;flex-direction:column;gap:13px}
-      .t-step{display:flex;align-items:center;gap:11px;font-size:14.5px;color:var(--faint)}
-      .t-step .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);flex:0 0 auto;
+      .t-step{display:flex;align-items:center;gap:11px;font-size:14.5px;color:var(--slate-faint)}
+      .t-step .dot{width:22px;height:22px;border-radius:50%;border:2px solid #E2E8F0;flex:0 0 auto;
         display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
-      .t-step.doing{color:var(--ink);font-weight:500}
-      .t-step.doing .dot{border-color:var(--orange);border-top-color:transparent;animation:spin .8s linear infinite}
-      .t-step.done{color:#55524A}
-      .t-step.done .dot{background:var(--green);border-color:var(--green)}
-      .t-bar{height:7px;background:#EFEAD9;border-radius:99px;margin-top:30px;overflow:hidden}
-      .t-bar i{display:block;height:100%;width:0;background:var(--orange);border-radius:99px;transition:width .5s ease}
+      .t-step.doing{color:var(--slate-d);font-weight:500}
+      .t-step.doing .dot{border-color:var(--amber);border-top-color:transparent;animation:spin .8s linear infinite}
+      .t-step.done{color:var(--slate)}
+      .t-step.done .dot{background:var(--amber);border-color:var(--amber)}
+      .t-bar{height:7px;background:var(--amber-soft);border-radius:99px;margin-top:30px;overflow:hidden}
+      .t-bar i{display:block;height:100%;width:0;background:var(--grad);border-radius:99px;transition:width .5s ease}
 
       /* 播放器 */
-      .player-wrap{margin-top:36px}
-      .player-wrap h2{font-family:var(--serif);font-size:27px;font-weight:500;line-height:1.4;margin:0}
-      .player-meta{color:var(--muted);font-size:13.5px;margin-top:9px}
-      .player-bar{margin-top:22px;background:var(--paper);border:1px solid var(--line);border-radius:15px;
-        padding:16px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-      .play-btn{width:54px;height:54px;border-radius:50%;background:var(--orange);color:#fff;flex:0 0 auto;
-        display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(184,90,48,.28)}
-      .play-btn:hover{background:var(--orange-d)}
-      .skip-btn{font-size:12.5px;color:#55524A;padding:9px 8px;border-radius:8px;font-weight:400}
-      .skip-btn:hover{color:var(--orange)}
-      .progress{flex:1;min-width:120px;height:36px;display:flex;align-items:center;cursor:pointer}
-      .progress .track{height:6px;background:#E7E1CE;border-radius:99px;width:100%;position:relative}
-      .progress .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--orange);border-radius:99px}
+      .player-card{margin-top:26px;background:#fff;border:1px solid var(--ws-line);border-radius:28px;
+        padding:28px;box-shadow:0 12px 38px rgba(180,140,40,.10)}
+      .player-head{display:flex;gap:20px;align-items:flex-start}
+      .player-cover{display:none;flex:0 0 96px;width:96px;height:96px;border-radius:16px;
+        background:linear-gradient(155deg,#14532D,#0B2E1F);color:#E9C46A;align-items:center;justify-content:center;
+        font-family:Georgia,serif;font-size:34px}
+      .player-head .pt{flex:1;min-width:0}
+      .player-head h2{font-size:24px;font-weight:600;color:var(--slate-d);line-height:1.45;margin:0}
+      .player-meta{color:var(--slate-faint);font-size:13.5px;margin-top:8px}
+      .player-actions{flex:0 0 auto;display:flex;flex-direction:column;gap:4px}
+      .player-actions button{font-size:13.5px;color:var(--slate);font-weight:400;padding:7px 10px;
+        border-radius:8px;text-align:right}
+      .player-actions button:hover{color:#EA580C;background:var(--amber-pale)}
+      .player-controls{margin-top:24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+      .play-btn{width:56px;height:56px;border-radius:50%;background:var(--grad);color:#fff;flex:0 0 auto;
+        display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(234,88,12,.30)}
+      .skip-btn{font-size:13px;color:var(--slate);padding:9px 7px;border-radius:8px;font-weight:400}
+      .skip-btn:hover{color:#EA580C}
+      .progress{flex:1;min-width:110px;height:36px;display:flex;align-items:center;cursor:pointer}
+      .progress .track{height:6px;background:#FDE68A;border-radius:99px;width:100%;position:relative}
+      .progress .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--grad);border-radius:99px}
       .progress .fill::after{content:"";position:absolute;right:-7px;top:50%;transform:translateY(-50%);
-        width:14px;height:14px;border-radius:50%;background:var(--orange);border:2.5px solid #FFF8EF}
-      .time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-      .speed-btn{font-size:13.5px;font-weight:500;color:var(--green);background:#E8EBDD;
-        padding:9px 14px;border-radius:8px;min-width:58px}
-      .copy-row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
-      .copy-btn{border:1px solid var(--line2);background:var(--paper);font-size:13.5px;font-weight:400;
-        padding:10px 17px;border-radius:9px;display:inline-flex;gap:8px;align-items:center;color:#4A473C}
-      .copy-btn:hover{border-color:var(--orange);color:var(--orange)}
-      .subs{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:12px}
-      .sub-row{display:grid;grid-template-columns:58px 1fr 1fr;gap:16px;padding:14px 14px;border-radius:11px;
+        width:14px;height:14px;border-radius:50%;background:#EA580C;border:2.5px solid #FFF7E6}
+      .time{font-size:13px;color:var(--slate);font-variant-numeric:tabular-nums;white-space:nowrap}
+      .speed-btn{font-size:13.5px;font-weight:600;color:#B45309;background:var(--amber-soft);
+        padding:9px 16px;border-radius:999px;min-width:62px;border:1px solid var(--ws-line2)}
+      .timer-wrap{position:relative}
+      .timer-btn{font-size:13.5px;font-weight:500;color:var(--slate);background:#F8FAFC;
+        padding:9px 15px;border-radius:999px;border:1px solid #E2E8F0}
+      .timer-btn:hover{color:#EA580C}
+      .timer-menu{position:absolute;right:0;bottom:calc(100% + 8px);z-index:40;background:#fff;
+        border:1px solid var(--ws-line);border-radius:14px;box-shadow:0 14px 36px rgba(160,120,30,.18);
+        padding:6px;display:none;min-width:132px}
+      .timer-menu.show{display:block}
+      .timer-menu button{display:block;width:100%;text-align:left;font-size:14px;color:var(--slate);
+        padding:9px 12px;border-radius:9px}
+      .timer-menu button:hover{background:var(--amber-pale);color:#B45309}
+      .subs{margin-top:24px;border-top:1px solid #FEF3C7;padding-top:8px}
+      .sub-row{display:grid;grid-template-columns:64px 1fr 1fr;gap:18px;padding:15px 14px;border-radius:14px;
         cursor:pointer;text-align:left;width:100%;align-items:start}
-      .sub-row:hover{background:#F3EFE1}
-      .sub-row.active{background:#F1E8D2}
-      .sub-row .ts{font-size:12.5px;color:var(--faint);font-variant-numeric:tabular-nums;padding-top:3px}
-      .sub-row.active .ts{color:var(--orange);font-weight:500}
-      .sub-row .en{font-size:15.5px;line-height:1.65}
-      .sub-row .zh{font-size:14.5px;line-height:1.7;color:#5C594C}
-      .sub-row.active .en{font-weight:500}
+      .sub-row:hover{background:var(--amber-pale)}
+      .sub-row.active{background:var(--amber-soft)}
+      .sub-row .ts{font-family:var(--mono);font-size:15px;color:var(--slate-faint);padding-top:5px}
+      .sub-row.active .ts{color:#EA580C;font-weight:600}
+      .sub-row .en{font-size:19px;line-height:1.6;color:var(--slate)}
+      .sub-row .zh{font-size:17.5px;line-height:1.7;color:var(--slate)}
+      .sub-row.active .en{color:var(--slate-d);font-weight:500}
+      .subs-hint{text-align:center;color:var(--slate-faint);font-size:13.5px;margin-top:18px}
 
       /* ---------- 历史抽屉 ---------- */
-      .scrim{position:fixed;inset:0;background:rgba(43,40,30,.42);opacity:0;pointer-events:none;
+      .scrim{position:fixed;inset:0;background:rgba(51,41,20,.42);opacity:0;pointer-events:none;
         transition:opacity .25s;z-index:60}
       .scrim.show{opacity:1;pointer-events:auto}
-      .drawer{position:fixed;top:0;left:0;bottom:0;width:min(344px,88vw);background:#FBF8F0;z-index:70;
-        transform:translateX(-106%);visibility:hidden;transition:transform .3s ease,visibility 0s .3s;box-shadow:8px 0 34px rgba(60,50,30,.18);
-        display:flex;flex-direction:column;padding:24px 22px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+      .drawer{position:fixed;top:0;left:0;bottom:0;width:min(75vw,380px);background:#fff;z-index:70;
+        transform:translateX(-106%);visibility:hidden;transition:transform .3s ease,visibility 0s .3s;
+        box-shadow:8px 0 34px rgba(120,90,30,.18);display:flex;flex-direction:column;
+        padding:22px 20px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
       .drawer.open{transform:none;visibility:visible;transition:transform .3s ease}
-      .drawer-head{display:flex;align-items:center;justify-content:space-between}
-      .drawer-head h2{font-family:var(--serif);font-size:21px;margin:0}
-      .drawer-close{width:38px;height:38px;border-radius:9px;background:var(--chip);font-size:16px;color:#5C594C}
-      .hist-list{margin-top:20px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
-      .hist-empty{text-align:center;color:var(--faint);padding:52px 10px}
-      .hist-empty .big{font-size:15.5px;color:var(--muted);font-weight:500}
+      .drawer-head{display:flex;align-items:center;gap:13px}
+      .drawer-icon{flex:0 0 auto;width:48px;height:48px;border-radius:13px;background:var(--amber-soft);
+        display:flex;align-items:center;justify-content:center;color:#EA580C}
+      .drawer-head .name{font-size:28px;font-weight:700;color:var(--slate-d);letter-spacing:-.01em}
+      .drawer-close{margin-left:auto;width:38px;height:38px;border-radius:10px;background:#F8FAFC;
+        font-size:15px;color:var(--slate)}
+      .drawer-label{display:flex;align-items:center;gap:8px;margin-top:28px;font-size:16px;
+        font-weight:600;color:var(--slate-d)}
+      .hist-list{margin-top:16px;overflow-y:auto;display:flex;flex-direction:column;gap:11px;flex:1;min-height:0}
+      .hist-empty{text-align:center;color:var(--slate-faint);padding:48px 10px}
+      .hist-empty .big{font-size:15.5px;color:var(--slate);font-weight:500}
       .hist-empty p{font-size:13px;line-height:1.7;margin:9px 0 0}
-      .hist-item{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 15px;
-        display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%}
-      .hist-item:hover{border-color:var(--orange)}
+      .hist-item{background:var(--amber-pale);border:1px solid var(--ws-line2);border-radius:20px;
+        padding:15px 16px;display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%}
+      .hist-item:hover{border-color:var(--amber)}
       .hist-item .info{flex:1;min-width:0}
-      .hist-item .t{font-size:14.5px;font-weight:500;line-height:1.5;word-break:break-word}
-      .hist-item .m{font-size:12px;color:var(--faint);margin-top:5px}
-      .hist-del{flex:0 0 auto;width:32px;height:32px;border-radius:8px;color:var(--faint);font-size:15px}
-      .hist-del:hover{color:#B03A2E;background:#F6E9E4}
-      .dev-card{margin-top:18px;width:100%;text-align:left;background:#EFF2E6;border:1px solid #DCE0CC;
-        border-radius:14px;padding:16px 17px}
-      .dev-card:hover{border-color:var(--green)}
-      .dev-card .row1{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:500;color:var(--green);line-height:1.55}
+      .hist-item .t{font-size:14.5px;font-weight:500;color:var(--slate-d);line-height:1.5;word-break:break-word}
+      .hist-item .m{font-size:12px;color:var(--slate-faint);margin-top:5px}
+      .hist-del{flex:0 0 auto;width:32px;height:32px;border-radius:8px;color:var(--slate-faint);font-size:15px}
+      .hist-del:hover{color:#B03A2E;background:#FDECEA}
+      .dev-card{margin-top:16px;width:100%;text-align:left;background:var(--amber-pale);
+        border:1px solid var(--ws-line2);border-radius:20px;padding:16px 17px}
+      .dev-card:hover{border-color:var(--amber)}
+      .dev-card .row1{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:500;color:#B45309;line-height:1.55}
       .dev-card .dot-live{width:9px;height:9px;border-radius:50%;background:#4CAF6D;flex:0 0 auto;
         box-shadow:0 0 0 0 rgba(76,175,109,.5);animation:pulse 1.8s infinite}
       @keyframes pulse{70%{box-shadow:0 0 0 7px rgba(76,175,109,0)}100%{box-shadow:0 0 0 0 rgba(76,175,109,0)}}
-      .dev-card .row2{display:flex;align-items:center;gap:9px;margin-top:11px;font-size:14px;color:#4A473C;flex-wrap:wrap}
-      .dev-card .wx{font-weight:500;letter-spacing:.02em}
-      .dev-card .copy-chip{margin-left:auto;font-size:12px;font-weight:500;color:var(--orange);
+      .dev-card .row2{display:flex;align-items:center;gap:9px;margin-top:11px;font-size:14px;color:var(--slate);flex-wrap:wrap}
+      .dev-card .wx{font-weight:600;letter-spacing:.02em;color:var(--slate-d)}
+      .dev-card .copy-chip{margin-left:auto;font-size:12px;font-weight:500;color:#EA580C;
         background:#FFF3E8;border:1px solid #F0D9C4;padding:5px 11px;border-radius:999px}
 
-      /* ---------- 弹窗 ---------- */
+      /* ---------- 登录弹窗 ---------- */
       .modal-wrap{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
-        background:rgba(43,40,30,.45);padding:20px}
+        background:rgba(41,32,14,.58);padding:20px}
       .modal-wrap.show{display:flex}
-      .modal{background:#FBF8F0;border-radius:19px;width:min(400px,100%);padding:32px 32px 28px;
-        box-shadow:0 24px 60px rgba(50,42,25,.3);position:relative;max-height:88vh;overflow-y:auto}
-      .modal .x{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:9px;
-        background:var(--chip);color:#5C594C;font-size:15px}
-      .modal h2{font-family:var(--serif);font-size:24px;margin:0}
-      .modal .sub{color:var(--muted);font-size:13.5px;margin-top:9px;line-height:1.7}
-      .field{margin-top:18px}
-      .field label{display:block;font-size:13px;font-weight:500;color:#55524A;margin-bottom:8px}
-      .field input{width:100%;border:1px solid var(--line2);background:var(--paper2);border-radius:10px;
-        padding:13px 15px;font-size:15px;outline:none;min-height:48px}
-      .field input:focus{border-color:var(--orange)}
-      .modal .submit{width:100%;margin-top:24px;background:var(--green);color:#F4F1E6;font-size:15px;
-        font-weight:400;padding:14px;border-radius:10px}
-      .modal .submit:hover{background:var(--green-d)}
-      .modal .links{display:flex;justify-content:space-between;margin-top:16px}
-      .modal .links button{font-size:13.5px;color:var(--muted);padding:8px 4px}
-      .modal .links button:hover{color:var(--orange)}
-      .tips-list{margin:18px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px}
-      .tips-list li{display:flex;gap:11px;font-size:14.5px;line-height:1.75;color:#4A473C}
-      .tips-list .ic{flex:0 0 auto;width:26px;height:26px;border-radius:8px;background:#EFEAD9;
-        display:flex;align-items:center;justify-content:center;font-size:13px}
-      .tips-list b{color:var(--ink)}
+      .modal{background:var(--amber-pale);border-radius:28px;width:min(420px,100%);padding:34px 32px 30px;
+        box-shadow:0 24px 60px rgba(80,60,20,.35);position:relative;max-height:88vh;overflow-y:auto}
+      .modal .x{position:absolute;top:16px;right:16px;width:38px;height:38px;border-radius:10px;
+        background:var(--amber-soft);color:#B45309;font-size:15px}
+      .modal-icon{width:54px;height:54px;border-radius:15px;background:var(--amber-soft);
+        display:flex;align-items:center;justify-content:center;color:#EA580C}
+      .modal h2{font-size:32px;font-weight:700;color:var(--slate-d);margin:20px 0 0}
+      .modal .sub{color:var(--slate);font-size:14.5px;margin-top:10px;line-height:1.7}
+      .field{margin-top:22px}
+      .field label{display:block;font-size:13.5px;font-weight:500;color:var(--slate);margin-bottom:9px}
+      .field input{width:100%;height:56px;border:1.5px solid var(--ws-line2);background:#fff;border-radius:14px;
+        padding:0 16px;font-size:15.5px;outline:none;color:var(--slate-d)}
+      .field input:focus{border-color:var(--amber)}
+      .modal .submit{width:100%;height:60px;margin-top:26px;background:var(--grad);color:#fff;
+        font-size:16px;font-weight:600;border-radius:14px;box-shadow:0 10px 24px rgba(234,88,12,.28)}
+      .modal .alt{display:block;margin:16px auto 0;font-size:13.5px;color:var(--slate);padding:8px 12px}
+      .modal .alt:hover{color:#EA580C}
 
       .toast{position:fixed;left:50%;bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-        transform:translate(-50%,16px);background:#33302A;color:#F7F4EC;font-size:14px;font-weight:400;
+        transform:translate(-50%,16px);background:#33302A;color:#FAF8F0;font-size:14px;font-weight:400;
         padding:13px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:.28s;z-index:100;
         max-width:88vw;text-align:center;box-shadow:0 12px 30px rgba(40,35,20,.3)}
       .toast.show{opacity:1;transform:translate(-50%,0)}
 
+      @media (min-width:901px){
+        .player-cover{display:flex}
+      }
       @media (max-width:900px){
-        .app{flex-direction:column}
-        .sidebar{flex:none;width:auto;height:auto;position:static;border-right:0;
-          border-bottom:1px solid var(--line);padding:16px 20px}
-        .side-nav{display:none}
-        .main{padding:30px 20px 70px}
-        .hero-row{flex-direction:column;gap:0}
-        .history-btn{order:-1;align-self:flex-end;margin-bottom:20px}
+        .logo{font-size:27px}
+        .topbar{height:70px}
+        .home-main{padding-top:38px}
         h1.hero{font-size:35px}
+        .hero-sub{font-size:17.5px}
+        .linkbar{min-height:76px;padding:10px}
+        .start-btn{padding:13px 12px;font-size:14.5px}
+        .help-btn{width:40px;height:44px}
+        .linkbar .lic{display:none}
+        .linkbar input{font-size:15px;margin-left:6px}
+        .sec-title{font-size:27px;margin-top:38px}
         .cards{grid-template-columns:1fr}
-        .cover-area{height:238px}
+        .cover-area{height:246px}
+        .ep-title{font-size:23px}
+        /* 合集手机版 */
+        .coll-app{flex-direction:column}
+        .coll-side{display:none}
+        .coll-mobile-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;
+          padding:14px 20px;border-bottom:1px solid var(--line)}
+        .coll-mobile-bar .logo{font-size:26px}
+        .coll-mobile-bar .top-btn{padding:10px 18px;font-size:14px}
+        .coll-main{padding:34px 20px 80px}
+        .coll-title{font-size:46px}
+        .coll-grid{grid-template-columns:1fr;gap:18px;margin-top:32px}
+        .coll-band{position:static;height:81px;background:var(--band);
+          display:flex;align-items:center;justify-content:center}
+        .coll-num{font-size:40px}
+        .coll-body{padding:22px 22px 16px}
+        .coll-ep-title{padding-right:0;font-size:23.5px}
+        /* 教程 */
+        .tut-title{font-size:34px}
+        .tut-sub{font-size:17.5px}
         .steps{grid-template-columns:1fr}
-        .sub-row{grid-template-columns:50px 1fr;gap:8px 12px}
+        .step h3{font-size:23px}
+        .step p{font-size:16.5px}
+        /* 工作区 */
+        .ws-empty{margin-top:76px}
+        .tips-pop{left:0}
+        .tool-btn{width:44px;height:46px;border-radius:12px}
+        .ws-toolbar{gap:8px}
+        .ws-inputbar{padding-left:14px}
+        .ws-inputbar input{font-size:14px}
+        .ws-translate{padding:10px 16px}
+        .player-card{padding:22px 18px}
+        .sub-row{grid-template-columns:56px 1fr;gap:6px 12px;padding:14px 10px}
         .sub-row .zh{grid-column:2}
-        .empty{margin-top:64px}
-        .page h2{font-size:29px}
-        .ep-row{padding:15px 16px;gap:12px}
-        .start-btn{padding:11px 14px}
+        .sub-row .en{font-size:21px}
+        .sub-row .zh{font-size:19px}
+        .sub-row .ts{font-size:13.5px;padding-top:6px}
+        .modal{padding:28px 24px 26px}
+        .modal h2{font-size:28px}
       }
       @media (prefers-reduced-motion:reduce){
         *{animation-duration:.01ms !important;transition-duration:.01ms !important}
@@ -325,255 +413,177 @@
   <body>
     <!-- ============ 首页 ============ -->
     <section class="view active" id="view-home">
-      <div class="app">
-        <aside class="sidebar">
+      <header class="topbar">
+        <button class="logo" data-go="home" aria-label="Odczyt 首页">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#BC5F30" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="#BC5F30" stroke="none"/><path d="M12 14.5V21"/><path d="M8.5 8.5a5 5 0 0 1 7 0"/><path d="M5.6 5.6a9 9 0 0 1 12.8 0"/><path d="M8.5 15.5a5 5 0 0 1-1.6-3.6M15.5 15.5a5 5 0 0 0 1.6-3.6"/></svg>
+          Odczyt
+        </button>
+        <button class="top-btn" id="btn-top-action">登录</button>
+      </header>
+
+      <main class="home-main">
+        <h1 class="hero">从一段好对话，<br />开始<span class="accent">听懂世界</span>。</h1>
+        <p class="hero-sub">边听原声，边读中英双语字幕。</p>
+
+        <form class="linkbar" id="home-link-form">
+          <span class="lic" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 5.9"/><path d="M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 0 0 7.1 7.1L13 18.1"/></svg>
+          </span>
+          <input type="url" id="home-link-input" placeholder="粘贴小宇宙播客链接" autocomplete="off" aria-label="粘贴小宇宙播客链接" />
+          <button type="submit" class="start-btn" id="home-start-btn" disabled>开始翻译 <span aria-hidden="true">→</span></button>
+          <button type="button" class="help-btn" data-go="tutorial" aria-label="使用教程" title="使用教程">?</button>
+        </form>
+
+        <h2 class="sec-title">大家都在听</h2>
+        <div class="cards">
+          <!-- Money Stuff: The Podcast -->
+          <article class="card">
+            <div class="cover-area">
+              <div class="cover cov-money" role="img" aria-label="Money Stuff: The Podcast 播客封面">
+                <div class="brand">Bloomberg Opinion</div>
+                <div class="dollar" aria-hidden="true">$</div>
+                <div class="big">MONEY<br />STUFF</div>
+                <div class="sub">The Podcast</div>
+                <div class="host">with Matt Levine</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="pod-name">Money Stuff: The Podcast</div>
+              <h3 class="ep-title">Lunch With Levine</h3>
+              <div class="ep-cn">与 Levine 共进午餐</div>
+              <p class="ep-desc">Matt Levine 与嘉宾联合主持 Mary Childs 聊合法的金融套利等华尔街财经话题，机智拆解市场里那些看似荒诞的规则与交易。</p>
+              <div class="spacer"></div>
+              <button class="listen-btn" data-listen="Lunch With Levine" data-pod="Money Stuff: The Podcast">▶&nbsp;双语收听</button>
+              <button class="more-btn" data-go="collection">查看 Money Stuff: The Podcast 更多播客</button>
+              <a class="orig-btn" href="https://www.xiaoyuzhoufm.com/podcast/6875c27b7ff8c9c6e901c13b" target="_blank" rel="noopener noreferrer">小宇宙原播客 <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+
+          <!-- Thoughts on the Market -->
+          <article class="card">
+            <div class="cover-area">
+              <div class="cover cov-market" role="img" aria-label="Thoughts on the Market 播客封面">
+                <div class="rule" aria-hidden="true"></div>
+                <div class="big">Thoughts<br /><em>on the</em><br />Market</div>
+                <div class="brand">Morgan Stanley</div>
+                <div class="tag">Ideas shaping global markets</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="pod-name">Thoughts on the Market</div>
+              <h3 class="ep-title">The CEO Agenda for 2027</h3>
+              <div class="ep-cn">2027 年 CEO 议程</div>
+              <p class="ep-desc">摩根士丹利投行联席主管谈 CEO 与董事会最关心的事：AI 战略、资本成本，以及原地踏步的风险。</p>
+              <div class="spacer"></div>
+              <button class="listen-btn" data-listen="The CEO Agenda for 2027" data-pod="Thoughts on the Market">▶&nbsp;双语收听</button>
+              <a class="orig-btn" href="https://www.xiaoyuzhoufm.com/podcast/5e75a56b418a84a04632c5a4" target="_blank" rel="noopener noreferrer">小宇宙原播客 <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+
+          <!-- This American Life -->
+          <article class="card">
+            <div class="cover-area">
+              <div class="cover cov-tal" role="img" aria-label="This American Life 903 期封面">
+                <svg width="210" height="210" viewBox="0 0 210 210">
+                  <rect width="210" height="210" fill="#7A8B5A"/>
+                  <rect x="0" y="0" width="88" height="122" fill="#C9A227"/>
+                  <path d="M0 122 L88 61 L88 210 L0 210 Z" fill="#5E7345"/>
+                  <path d="M88 0 L210 0 L210 92 L122 133 L88 92 Z" fill="#4A5D3A"/>
+                  <g fill="none" stroke-width="2.4" stroke-linecap="round">
+                    <path d="M71 31c41-18 92 6 98 35s-31 45-63 37-45-35-18-53 61-8 67 14" stroke="#E07B39"/>
+                    <path d="M86 18c35 22 80 10 98 35" stroke="#3E7CB1"/>
+                    <path d="M61 67c31 27 86 31 112 6" stroke="#D45B6B"/>
+                    <path d="M98 45c27-14 59 2 63 24" stroke="#F2D16B"/>
+                  </g>
+                  <g fill="#2E2A22">
+                    <rect x="35" y="153" width="27" height="15" transform="rotate(-14 48 160)"/>
+                    <rect x="98" y="165" width="31" height="16" transform="rotate(8 113 173)"/>
+                    <rect x="149" y="143" width="24" height="14" transform="rotate(-6 161 150)"/>
+                  </g>
+                  <g fill="#93A86E"><circle cx="31" cy="190" r="9"/><circle cx="71" cy="196" r="7"/><circle cx="175" cy="188" r="10"/><circle cx="143" cy="200" r="6"/></g>
+                </svg>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="pod-name">This American Life</div>
+              <h3 class="ep-title">903: The Big Blob of Compute</h3>
+              <p class="ep-desc">一份关于打造通用人工智能的秘密计划，如何把大型数据中心带到密歇根州小镇 Mason？居民、开发商与市政管理者围绕建设、监管和社区影响展开争论，技术浪潮也由此改变了邻里关系与地方政治。</p>
+              <div class="spacer"></div>
+              <button class="listen-btn" data-listen="903: The Big Blob of Compute" data-pod="This American Life">▶&nbsp;双语收听</button>
+              <button class="orig-btn" data-orig>小宇宙原播客 <span aria-hidden="true">↗</span></button>
+            </div>
+          </article>
+
+          <!-- DOAC -->
+          <article class="card">
+            <div class="cover-area">
+              <div class="cover cov-doac" role="img" aria-label="The Diary Of A CEO 播客封面">
+                <div class="sil" aria-hidden="true"></div>
+                <div class="doac">DOAC</div>
+                <div class="sub">THE DIARY OF A CEO</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="pod-name">The Diary Of A CEO with Steven Bartlett</div>
+              <h3 class="ep-title">Will AI Take Your Job Before 2030? OpenAI Whistleblower's Warning!</h3>
+              <p class="ep-desc">前 OpenAI 员工 Daniel Kokotajlo 分享他对 AI 能力加速发展的担忧：从就业冲击到更广泛的安全风险，行业可能低估了变化速度。他也讨论了 AI 可解释性、透明治理与监管，以及如何让技术发展更安全、让社会更好地应对转型。</p>
+              <div class="spacer"></div>
+              <button class="listen-btn" data-listen="Will AI Take Your Job Before 2030? OpenAI Whistleblower's Warning!" data-pod="The Diary Of A CEO with Steven Bartlett">▶&nbsp;双语收听</button>
+              <button class="orig-btn" data-orig>小宇宙原播客 <span aria-hidden="true">↗</span></button>
+            </div>
+          </article>
+        </div>
+      </main>
+    </section>
+
+    <!-- ============ 合集页 ============ -->
+    <section class="view" id="view-collection">
+      <div class="coll-app">
+        <aside class="coll-side">
           <button class="logo" data-go="home" aria-label="Odczyt 首页">
-            <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#B85A30" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="#B85A30" stroke="none"/><path d="M12 14.5V21"/><path d="M8.5 8.5a5 5 0 0 1 7 0"/><path d="M5.6 5.6a9 9 0 0 1 12.8 0"/><path d="M8.5 15.5a5 5 0 0 1-1.6-3.6M15.5 15.5a5 5 0 0 0 1.6-3.6"/></svg>
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#BC5F30" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="#BC5F30" stroke="none"/><path d="M12 14.5V21"/><path d="M8.5 8.5a5 5 0 0 1 7 0"/><path d="M5.6 5.6a9 9 0 0 1 12.8 0"/><path d="M8.5 15.5a5 5 0 0 1-1.6-3.6M15.5 15.5a5 5 0 0 0 1.6-3.6"/></svg>
             Odczyt
           </button>
-          <nav class="side-nav">
-            <button class="side-item on" data-go="home"><span aria-hidden="true">✦</span>发现好播客</button>
-            <button class="side-item" data-go="collection">Money Stuff: The Podcast<span class="arrow" aria-hidden="true">→</span></button>
-          </nav>
+          <button class="coll-back" data-go="home"><span aria-hidden="true">←</span> 返回发现好播客</button>
         </aside>
-
-        <main class="main">
-          <div class="inner">
-            <div class="hero-row">
-              <h1 class="hero">从一段好对话，<br />开始<span class="accent">听懂世界</span>。</h1>
-              <button class="history-btn" id="btn-enter-history">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6"/><path d="M3.5 12H7M3.5 12l2-3.2"/><path d="M12 8v4.4l3 1.8"/></svg>
-                进入我的历史
-              </button>
-            </div>
-            <p class="hero-sub">边听原声，边读中英双语字幕。</p>
-
-            <form class="linkbar" id="home-link-form">
-              <span class="lic" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 5.9"/><path d="M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 0 0 7.1 7.1L13 18.1"/></svg>
-              </span>
-              <input type="url" id="home-link-input" placeholder="粘贴小宇宙播客链接" autocomplete="off" aria-label="粘贴小宇宙播客链接" />
-              <button type="submit" class="start-btn" id="home-start-btn" disabled>开始翻译 <span aria-hidden="true">→</span></button>
-              <button type="button" class="icon-btn" data-go="tutorial" aria-label="使用教程" title="使用教程">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M9.6 9.4A2.6 2.6 0 1 1 12 12.4v1.1"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
-              </button>
-            </form>
-
-            <h2 class="sec-title">大家都在听</h2>
-            <div class="cards">
-              <!-- Money Stuff: The Podcast -->
-              <article class="card">
-                <div class="cover-area">
-                  <div class="cover cov-money" role="img" aria-label="Money Stuff: The Podcast 播客封面">
-                    <div class="brand">Bloomberg Opinion</div>
-                    <div class="dollar" aria-hidden="true">$</div>
-                    <div class="big">MONEY<br />STUFF</div>
-                    <div class="sub">The Podcast</div>
-                    <div class="host">with Matt Levine</div>
-                  </div>
-                </div>
-                <div class="card-body">
-                  <div class="pod-name">Money Stuff: The Podcast</div>
-                  <h3 class="ep-title">Lunch With Levine</h3>
-                  <div class="ep-cn">与 Levine 共进午餐</div>
-                  <p class="ep-desc">Matt Levine 与嘉宾联合主持 Mary Childs 聊合法的金融套利等华尔街财经话题，机智拆解市场里那些看似荒诞的规则与交易。</p>
-                  <div class="spacer"></div>
-                  <button class="listen-btn" data-listen="Lunch With Levine" data-pod="Money Stuff: The Podcast">▶&nbsp;双语收听</button>
-                  <button class="more-btn" data-go="collection">查看 Money Stuff: The Podcast 更多播客</button>
-                  <a class="orig-btn" href="https://www.xiaoyuzhoufm.com/podcast/6875c27b7ff8c9c6e901c13b" target="_blank" rel="noopener noreferrer">小宇宙原播客 <span aria-hidden="true">↗</span></a>
-                </div>
-              </article>
-
-              <!-- Thoughts on the Market -->
-              <article class="card">
-                <div class="cover-area">
-                  <div class="cover cov-market" role="img" aria-label="Thoughts on the Market 播客封面">
-                    <div class="rule" aria-hidden="true"></div>
-                    <div class="big">Thoughts<br /><em>on the</em><br />Market</div>
-                    <div class="brand">Morgan Stanley</div>
-                    <div class="tag">Ideas shaping global markets</div>
-                  </div>
-                </div>
-                <div class="card-body">
-                  <div class="pod-name">Thoughts on the Market</div>
-                  <h3 class="ep-title">The CEO Agenda for 2027</h3>
-                  <div class="ep-cn">2027 年 CEO 议程</div>
-                  <p class="ep-desc">摩根士丹利投行联席主管谈 CEO 与董事会最关心的事：AI 战略、资本成本，以及原地踏步的风险。</p>
-                  <div class="spacer"></div>
-                  <button class="listen-btn" data-listen="The CEO Agenda for 2027" data-pod="Thoughts on the Market">▶&nbsp;双语收听</button>
-                  <a class="orig-btn" href="https://www.xiaoyuzhoufm.com/podcast/5e75a56b418a84a04632c5a4" target="_blank" rel="noopener noreferrer">小宇宙原播客 <span aria-hidden="true">↗</span></a>
-                </div>
-              </article>
-
-              <!-- This American Life -->
-              <article class="card">
-                <div class="cover-area">
-                  <div class="cover cov-tal" role="img" aria-label="This American Life 903 期封面">
-                    <svg width="206" height="206" viewBox="0 0 206 206">
-                      <rect width="206" height="206" fill="#7A8B5A"/>
-                      <rect x="0" y="0" width="86" height="120" fill="#C9A227"/>
-                      <path d="M0 120 L86 60 L86 206 L0 206 Z" fill="#5E7345"/>
-                      <path d="M86 0 L206 0 L206 90 L120 130 L86 90 Z" fill="#4A5D3A"/>
-                      <g fill="none" stroke-width="2.4" stroke-linecap="round">
-                        <path d="M70 30c40-18 90 6 96 34s-30 44-62 36-44-34-18-52 60-8 66 14" stroke="#E07B39"/>
-                        <path d="M84 18c34 22 78 10 96 34" stroke="#3E7CB1"/>
-                        <path d="M60 66c30 26 84 30 110 6" stroke="#D45B6B"/>
-                        <path d="M96 44c26-14 58 2 62 24" stroke="#F2D16B"/>
-                      </g>
-                      <g fill="#2E2A22">
-                        <rect x="34" y="150" width="26" height="15" transform="rotate(-14 47 157)"/>
-                        <rect x="96" y="162" width="30" height="16" transform="rotate(8 111 170)"/>
-                        <rect x="146" y="140" width="24" height="14" transform="rotate(-6 158 147)"/>
-                      </g>
-                      <g fill="#93A86E"><circle cx="30" cy="186" r="9"/><circle cx="70" cy="192" r="7"/><circle cx="172" cy="184" r="10"/><circle cx="140" cy="196" r="6"/></g>
-                    </svg>
-                  </div>
-                </div>
-                <div class="card-body">
-                  <div class="pod-name">This American Life</div>
-                  <h3 class="ep-title">903: The Big Blob of Compute</h3>
-                  <p class="ep-desc">一份关于打造通用人工智能的秘密计划，如何把大型数据中心带到密歇根州小镇 Mason？居民、开发商与市政管理者围绕建设、监管和社区影响展开争论，技术浪潮也由此改变了邻里关系与地方政治。</p>
-                  <div class="spacer"></div>
-                  <button class="listen-btn" data-listen="903: The Big Blob of Compute" data-pod="This American Life">▶&nbsp;双语收听</button>
-                  <button class="orig-btn" data-orig>小宇宙原播客 <span aria-hidden="true">↗</span></button>
-                </div>
-              </article>
-
-              <!-- DOAC -->
-              <article class="card">
-                <div class="cover-area">
-                  <div class="cover cov-doac" role="img" aria-label="The Diary Of A CEO 播客封面">
-                    <div class="sil" aria-hidden="true"></div>
-                    <div class="doac">DOAC</div>
-                    <div class="sub">THE DIARY OF A CEO</div>
-                  </div>
-                </div>
-                <div class="card-body">
-                  <div class="pod-name">The Diary Of A CEO with Steven Bartlett</div>
-                  <h3 class="ep-title">Will AI Take Your Job Before 2030? OpenAI Whistleblower's Warning!</h3>
-                  <p class="ep-desc">前 OpenAI 员工 Daniel Kokotajlo 分享他对 AI 能力加速发展的担忧：从就业冲击到更广泛的安全风险，行业可能低估了变化速度。他也讨论了 AI 可解释性、透明治理与监管，以及如何让技术发展更安全、让社会更好地应对转型。</p>
-                  <div class="spacer"></div>
-                  <button class="listen-btn" data-listen="Will AI Take Your Job Before 2030? OpenAI Whistleblower's Warning!" data-pod="The Diary Of A CEO with Steven Bartlett">▶&nbsp;双语收听</button>
-                  <button class="orig-btn" data-orig>小宇宙原播客 <span aria-hidden="true">↗</span></button>
-                </div>
-              </article>
-            </div>
+        <div class="coll-mobile-bar">
+          <button class="logo" data-go="home" aria-label="Odczyt 首页">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#BC5F30" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="#BC5F30" stroke="none"/><path d="M12 14.5V21"/><path d="M8.5 8.5a5 5 0 0 1 7 0"/><path d="M5.6 5.6a9 9 0 0 1 12.8 0"/><path d="M8.5 15.5a5 5 0 0 1-1.6-3.6M15.5 15.5a5 5 0 0 0 1.6-3.6"/></svg>
+            Odczyt
+          </button>
+          <button class="top-btn" data-go="home">返回首页</button>
+        </div>
+        <main class="coll-main">
+          <div class="coll-inner">
+            <div class="coll-eyebrow">Podcast Collection</div>
+            <h1 class="coll-title">Money Stuff: <span class="accent">The Podcast</span></h1>
+            <p class="coll-sub">Matt Levine 的播客精选 · 共 <span id="coll-count">10</span> 期</p>
+            <div class="coll-grid" id="coll-grid"></div>
           </div>
         </main>
       </div>
     </section>
 
-    <!-- ============ 工作区 ============ -->
-    <section class="view" id="view-workspace">
-      <div class="ws">
-        <div class="ws-head">
-          <button class="icon-btn" id="btn-open-drawer" aria-label="打开翻译历史">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-          </button>
-          <button class="logo" data-go="home" aria-label="Odczyt 首页">
-            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#B85A30" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="#B85A30" stroke="none"/><path d="M12 14.5V21"/><path d="M8.5 8.5a5 5 0 0 1 7 0"/><path d="M5.6 5.6a9 9 0 0 1 12.8 0"/></svg>
-            Odczyt
-          </button>
-          <div class="spacer"></div>
-          <span class="guest-badge">游客</span>
-          <button class="ghost-btn" data-go="home">返回首页</button>
-          <button class="login-btn" id="btn-open-login">邮箱登录</button>
-        </div>
-
-        <form class="linkbar" id="ws-link-form">
-          <span class="lic" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 5.9"/><path d="M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 0 0 7.1 7.1L13 18.1"/></svg>
-          </span>
-          <input type="url" id="ws-link-input" placeholder="粘贴小宇宙播客链接" autocomplete="off" aria-label="粘贴小宇宙播客链接" />
-          <button type="submit" class="start-btn" id="ws-start-btn" disabled>翻译 <span aria-hidden="true">→</span></button>
-          <button type="button" class="icon-btn" id="btn-open-tips" aria-label="使用小贴士" title="使用小贴士">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3Z"/></svg>
-          </button>
-        </form>
-
-        <!-- 空状态 -->
-        <div class="empty" id="ws-empty">
-          <div class="ring" aria-hidden="true">
-            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 15v-2.5a8 8 0 0 1 16 0V15"/><rect x="3" y="14" width="4.4" height="6.4" rx="2"/><rect x="16.6" y="14" width="4.4" height="6.4" rx="2"/><path d="M19 20.4c0 1.2-1.6 1.9-4 1.9"/></svg>
-          </div>
-          <h2>开始你的第一次翻译</h2>
-          <p>在小宇宙复制一期英文播客的单集链接，粘贴到上方，点「翻译」，就能边听原声边读中英双语字幕。</p>
-          <button class="tut-link" data-go="tutorial">不知道怎么用？看看使用教程 →</button>
-        </div>
-
-        <!-- 翻译中 -->
-        <div class="translating" id="ws-translating" hidden>
-          <div class="spinner" aria-hidden="true"></div>
-          <h2>正在翻译这一期…</h2>
-          <div class="t-title" id="t-title"></div>
-          <div class="t-steps">
-            <div class="t-step" data-step="0"><span class="dot"></span>解析播客链接，获取音频</div>
-            <div class="t-step" data-step="1"><span class="dot"></span>转录原文，逐句断句</div>
-            <div class="t-step" data-step="2"><span class="dot"></span>生成中文翻译，对齐双语字幕</div>
-          </div>
-          <div class="t-bar"><i id="t-bar-fill"></i></div>
-        </div>
-
-        <!-- 播放器 -->
-        <div class="player-wrap" id="ws-player" hidden>
-          <h2 id="p-title"></h2>
-          <div class="player-meta" id="p-meta"></div>
-          <div class="player-bar">
-            <button class="play-btn" id="btn-play" aria-label="播放">
-              <svg id="play-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5Z"/></svg>
-            </button>
-            <button class="skip-btn" id="btn-back15" aria-label="后退 15 秒">↺ 15s</button>
-            <div class="progress" id="progress" role="slider" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
-              <div class="track"><div class="fill" id="progress-fill"></div></div>
-            </div>
-            <span class="time"><span id="time-cur">0:00</span> / <span id="time-total">1:24</span></span>
-            <button class="skip-btn" id="btn-fwd15" aria-label="前进 15 秒">15s ↻</button>
-            <button class="speed-btn" id="btn-speed" aria-label="切换播放速度">1.0x</button>
-          </div>
-          <div class="copy-row">
-            <button class="copy-btn" id="btn-copy-en">⧉ 一键拷贝原文</button>
-            <button class="copy-btn" id="btn-copy-zh">⧉ 一键拷贝译文</button>
-            <button class="copy-btn" id="btn-copy-both">⧉ 拷贝中英对照</button>
-          </div>
-          <div class="subs" id="subs"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 合集页 ============ -->
-    <section class="view" id="view-collection">
-      <div class="page">
-        <button class="back-btn" data-go="home">← 返回首页</button>
-        <div class="coll-head">
-          <div class="cover cov-money" role="img" aria-label="Money Stuff: The Podcast 播客封面">
-            <div class="brand">Bloomberg Opinion</div>
-            <div class="dollar" aria-hidden="true">$</div>
-            <div class="big">MONEY<br />STUFF</div>
-            <div class="sub">The Podcast</div>
-            <div class="host">with Matt Levine</div>
-          </div>
-          <div>
-            <h2>Money Stuff: The Podcast</h2>
-            <div class="coll-meta">共 7 期 · Matt Levine 主持 · Bloomberg Opinion · 英文播客，双语字幕收听</div>
-          </div>
-        </div>
-        <div class="ep-list" id="ep-list"></div>
-      </div>
-    </section>
-
     <!-- ============ 教程页 ============ -->
     <section class="view" id="view-tutorial">
-      <div class="page">
-        <button class="back-btn" id="tut-back">← 返回</button>
-        <h2>使用教程</h2>
-        <p class="lead">三步完成：复制链接、粘贴翻译、双语收听。不用下载音频，也不用自己找字幕。</p>
+      <header class="topbar">
+        <button class="logo" data-go="home" aria-label="Odczyt 首页">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#BC5F30" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="#BC5F30" stroke="none"/><path d="M12 14.5V21"/><path d="M8.5 8.5a5 5 0 0 1 7 0"/><path d="M5.6 5.6a9 9 0 0 1 12.8 0"/><path d="M8.5 15.5a5 5 0 0 1-1.6-3.6M15.5 15.5a5 5 0 0 0 1.6-3.6"/></svg>
+          Odczyt
+        </button>
+      </header>
+      <main class="tut-main">
+        <button class="tut-back" data-go="home"><span aria-hidden="true">←</span> 返回首页</button>
+        <div class="tut-eyebrow">How it works</div>
+        <h1 class="tut-title">三步，开始<span class="accent">双语收听</span></h1>
+        <p class="tut-sub">不用下载音频，也不用自己找字幕。复制一期英文播客的链接，剩下的交给 Odczyt。</p>
         <div class="steps">
           <div class="step"><div class="n">1</div><h3>复制单集链接</h3>
             <p>在小宇宙打开一期英文播客，点分享，复制这一期的单集链接。</p></div>
-          <div class="step"><div class="n">2</div><h3>粘贴进来，点翻译</h3>
+          <div class="step"><div class="n">2</div><h3>粘贴，开始翻译</h3>
             <p>把链接粘贴到 Odczyt 的输入框，点「开始翻译」，稍等片刻。</p></div>
-          <div class="step"><div class="n">3</div><h3>边听边看双语字幕</h3>
-            <p>一句原文、一句中文对照着，边听边看；点任意一句字幕就能跳到那里。</p></div>
+          <div class="step"><div class="n">3</div><h3>边听边读</h3>
+            <p>一句原文、一句中文对照着，边听原声边读字幕；点任意一句就能跳到那里。</p></div>
         </div>
 
         <div class="tut-sec">
@@ -589,7 +599,7 @@
           <ul>
             <li>游客每天可以翻译 <strong>2 期</strong>，不用注册就能直接开始。</li>
             <li>邮箱登录后每天可以翻译 <strong>4 期</strong>，翻译历史也会跟着账号走，换设备也能接着听。</li>
-            <li>翻译过的播客都在「我的历史」里，随时回来接着阅读、接着听。</li>
+            <li>翻译过的播客都在「翻译历史」里，随时回来接着阅读、接着听。</li>
           </ul>
         </div>
         <div class="tut-sec">
@@ -597,8 +607,104 @@
           <ul>
             <li>先解析链接拿到音频，再把原声转录成原文、逐句断句。</li>
             <li>然后生成中文翻译，一句原文对应一句中文，排成双语字幕。</li>
-            <li>播客越长，需要的时间越久；翻译好之后可以一键拷贝原文或译文，整理成自己的听力材料。</li>
+            <li>播客越长，需要的时间越久；翻译好之后可以一键拷贝文本，整理成自己的听力材料。</li>
           </ul>
+        </div>
+      </main>
+    </section>
+
+    <!-- ============ 工作区 ============ -->
+    <section class="view" id="view-workspace">
+      <div class="ws">
+        <div class="ws-top">
+          <span class="guest-badge">游客</span>
+          <button class="ws-home" data-go="home">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9.5h11V10"/></svg>
+            返回首页
+          </button>
+          <button class="ws-login" id="btn-open-login">邮箱登录</button>
+        </div>
+
+        <div class="ws-toolbar">
+          <button class="tool-btn burger" id="btn-open-drawer" aria-label="打开翻译历史">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <button class="tool-btn bulb" id="btn-tips" aria-label="使用小贴士" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3Z"/></svg>
+          </button>
+          <form class="ws-inputbar" id="ws-link-form">
+            <input type="url" id="ws-link-input" placeholder="粘贴小宇宙播客链接" autocomplete="off" aria-label="粘贴小宇宙播客链接" />
+            <button type="submit" class="ws-translate" id="ws-start-btn" disabled>翻译</button>
+          </form>
+
+          <div class="tips-pop" id="tips-pop" role="note" aria-label="使用小贴士">
+            <h2>使用小贴士</h2>
+            <ul class="tips-list">
+              <li><span class="n">1</span><span>游客每天可翻译 <b>2 期</b>，邮箱登录后每天 <b>4 期</b>。</span></li>
+              <li><span class="n">2</span><span>播放时按 <kbd>空格</kbd> 可以暂停，再按一次继续。</span></li>
+              <li><span class="n">3</span><span>点任意一句字幕，就能跳到那一句开始听。</span></li>
+              <li><span class="n">4</span><span>有问题欢迎加开发者微信反馈：<span class="tips-wx">ARoomofOneisOwn</span></span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ws-empty" id="ws-empty">
+          <div class="ring" aria-hidden="true">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 15v-2.5a8 8 0 0 1 16 0V15"/><rect x="3" y="14" width="4.4" height="6.4" rx="2"/><rect x="16.6" y="14" width="4.4" height="6.4" rx="2"/><path d="M19 20.4c0 1.2-1.6 1.9-4 1.9"/></svg>
+          </div>
+          <h2>开始你的第一次翻译</h2>
+          <p>在小宇宙复制一期英文播客的单集链接，粘贴到上方，点「翻译」，就能边听原声边读中英双语字幕。（当前为前端演示，字幕为示例片段）</p>
+          <button class="tut-link" data-go="tutorial">不知道怎么用？看看使用教程 →</button>
+        </div>
+
+        <div class="translating" id="ws-translating" hidden>
+          <div class="spinner" aria-hidden="true"></div>
+          <h2>正在翻译这一期…</h2>
+          <div class="t-title" id="t-title"></div><div class="t-title">前端演示 · 将生成示例双语字幕</div>
+          <div class="t-steps">
+            <div class="t-step" data-step="0"><span class="dot"></span>解析播客链接，获取音频</div>
+            <div class="t-step" data-step="1"><span class="dot"></span>转录原文，逐句断句</div>
+            <div class="t-step" data-step="2"><span class="dot"></span>生成中文翻译，对齐双语字幕</div>
+          </div>
+          <div class="t-bar"><i id="t-bar-fill"></i></div>
+        </div>
+
+        <div class="player-card" id="ws-player" hidden>
+          <div class="player-head">
+            <div class="player-cover" id="p-cover" aria-hidden="true">$</div>
+            <div class="pt">
+              <h2 id="p-title"></h2>
+              <div class="player-meta" id="p-meta"></div>
+            </div>
+            <div class="player-actions">
+              <button id="btn-copy">拷贝文本</button>
+              <button id="btn-share">分享</button>
+            </div>
+          </div>
+          <div class="player-controls">
+            <button class="skip-btn" id="btn-back15" aria-label="后退 15 秒">↺ 15s</button>
+            <button class="play-btn" id="btn-play" aria-label="播放">
+              <svg id="play-icon" width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5Z"/></svg>
+            </button>
+            <button class="skip-btn" id="btn-fwd15" aria-label="前进 15 秒">15s ↻</button>
+            <span class="time"><span id="time-cur">0:00</span> / <span id="time-total">1:24</span></span>
+            <div class="progress" id="progress" role="slider" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+              <div class="track"><div class="fill" id="progress-fill"></div></div>
+            </div>
+            <button class="speed-btn" id="btn-speed" aria-label="切换播放速度">1.0x</button>
+            <div class="timer-wrap">
+              <button class="timer-btn" id="btn-timer" aria-haspopup="true" aria-expanded="false">定时器</button>
+              <div class="timer-menu" id="timer-menu" role="menu">
+                <button data-timer="15">15 分钟后暂停</button>
+                <button data-timer="30">30 分钟后暂停</button>
+                <button data-timer="45">45 分钟后暂停</button>
+                <button data-timer="60">60 分钟后暂停</button>
+                <button data-timer="0">关闭定时器</button>
+              </div>
+            </div>
+          </div>
+          <div class="subs" id="subs"></div>
+          <div class="subs-hint">下拉滚动查看内容 ⌄</div>
         </div>
       </div>
     </section>
@@ -607,8 +713,15 @@
     <div class="scrim" id="scrim"></div>
     <aside class="drawer" id="drawer" aria-label="翻译历史" aria-hidden="true" inert>
       <div class="drawer-head">
-        <h2>翻译历史</h2>
+        <span class="drawer-icon" aria-hidden="true">
+          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 15v-2.5a8 8 0 0 1 16 0V15"/><rect x="3" y="14" width="4.4" height="6.4" rx="2"/><rect x="16.6" y="14" width="4.4" height="6.4" rx="2"/><path d="M19 20.4c0 1.2-1.6 1.9-4 1.9"/></svg>
+        </span>
+        <span class="name">Odczyt</span>
         <button class="drawer-close" id="btn-close-drawer" aria-label="关闭历史">✕</button>
+      </div>
+      <div class="drawer-label">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+        翻译历史
       </div>
       <div class="hist-list" id="hist-list"></div>
       <button class="dev-card" id="dev-card" aria-label="复制开发者微信号">
@@ -617,43 +730,28 @@
       </button>
     </aside>
 
-    <!-- ============ 登录弹窗 ============ -->
+    <!-- ============ 登录弹窗（邮箱验证码） ============ -->
     <div class="modal-wrap" id="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
       <div class="modal">
         <button class="x" data-close-modal aria-label="关闭">✕</button>
+        <div class="modal-icon" aria-hidden="true">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>
+        </div>
         <h2 id="login-title">邮箱登录</h2>
-        <p class="sub" id="login-sub">登录后每天可翻译 4 期，历史记录跟着账号走。</p>
+        <p class="sub" id="login-sub">输入邮箱获取验证码，首次登录会自动创建账号。登录后每天可翻译 4 期。</p>
         <form id="login-form">
-          <div class="field">
+          <div class="field" id="email-field">
             <label for="login-email">邮箱</label>
             <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email" required />
           </div>
-          <div class="field" id="pw-field">
-            <label for="login-pw">密码</label>
-            <input type="password" id="login-pw" placeholder="请输入密码" autocomplete="current-password" />
+          <div class="field" id="code-field" hidden>
+            <label for="login-code">验证码</label>
+            <input type="text" id="login-code" placeholder="请输入邮箱收到的验证码" autocomplete="one-time-code" inputmode="numeric" />
           </div>
-          <button type="submit" class="submit" id="login-submit">登录</button>
+          <button type="submit" class="submit" id="login-submit">发送验证码</button>
         </form>
-        <div class="links">
-          <button type="button" id="link-forgot">忘记密码</button>
-          <button type="button" id="link-register">注册新账号</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ============ 小贴士弹窗 ============ -->
-    <div class="modal-wrap" id="tips-modal" role="dialog" aria-modal="true" aria-labelledby="tips-title">
-      <div class="modal">
-        <button class="x" data-close-modal aria-label="关闭">✕</button>
-        <h2 id="tips-title">使用小贴士</h2>
-        <ul class="tips-list">
-          <li><span class="ic">1</span><span>游客每天可翻译 <b>2 期</b>，邮箱登录后每天 <b>4 期</b>。</span></li>
-          <li><span class="ic">2</span><span>粘贴<b>小宇宙单集链接</b>即可，节目主页链接暂时不支持。</span></li>
-          <li><span class="ic">3</span><span>翻译需要一点时间，播客越长等得越久，页面开着别关。</span></li>
-          <li><span class="ic">4</span><span>点任意一句字幕，就能跳到那一句开始听；倍速按钮可以调快慢。</span></li>
-          <li><span class="ic">5</span><span>原文和译文都能<b>一键拷贝</b>，整理成自己的听力材料。</span></li>
-          <li><span class="ic">6</span><span>翻译过的都在左侧<b>翻译历史</b>里，随时回来接着听。</span></li>
-        </ul>
+        <button type="button" class="alt" id="login-back" hidden>换个邮箱</button>
+        <p class="sub" style="text-align:center;font-size:12.5px">演示版暂未接入账号服务</p>
       </div>
     </div>
 
@@ -663,6 +761,10 @@
         "use strict";
         var $ = function (s) { return document.querySelector(s); };
         var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+        var esc = function (s) {
+          return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        };
 
         /* ---------- Toast ---------- */
         var toastTimer = null;
@@ -675,25 +777,22 @@
         }
 
         /* ---------- 视图切换 ---------- */
-        var currentView = "home", prevView = "home";
+        var currentView = "home";
         function go(view) {
-          if (view !== currentView) { prevView = currentView; currentView = view; }
+          currentView = view;
           $$(".view").forEach(function (v) { v.classList.remove("active"); });
           $("#view-" + view).classList.add("active");
-          window.scrollTo(0, 0);
+          window.scrollTo({top:0,behavior:"instant"});
           if (view !== "workspace") stopPlayback();
         }
         document.addEventListener("click", function (e) {
           var g = e.target.closest("[data-go]");
           if (g) { go(g.getAttribute("data-go")); }
           if (e.target.closest("[data-orig]")) {
-            toast("这是独立复刻版演示，未附小宇宙原播客链接");
+            toast("这一张还没附小宇宙原播客链接");
           }
           var l = e.target.closest("[data-listen]");
           if (l) { startTranslate(l.getAttribute("data-listen"), l.getAttribute("data-pod")); }
-        });
-        $("#tut-back").addEventListener("click", function () {
-          go(prevView === "tutorial" ? "home" : prevView);
         });
 
         /* ---------- 抽屉 ---------- */
@@ -713,13 +812,18 @@
           d.setAttribute("inert", "");
           $("#scrim").classList.remove("show");
         }
-        $("#btn-enter-history").addEventListener("click", function () {
-          go("workspace");
-          openDrawer();
-        });
         $("#btn-open-drawer").addEventListener("click", openDrawer);
         $("#btn-close-drawer").addEventListener("click", closeDrawer);
         $("#scrim").addEventListener("click", closeDrawer);
+
+        /* 首页右上角：无历史「登录」，有历史「进入我的历史」 */
+        function syncTopButton() {
+          $("#btn-top-action").textContent = history.length ? "进入我的历史" : "登录";
+        }
+        $("#btn-top-action").addEventListener("click", function () {
+          if (history.length) { go("workspace"); openDrawer(); }
+          else { openLogin(); }
+        });
 
         /* ---------- 复制 ---------- */
         function copyText(text, okMsg) {
@@ -740,74 +844,95 @@
           copyText("ARoomofOneisOwn", "已复制微信号 ARoomofOneisOwn");
         });
 
-        /* ---------- 弹窗 ---------- */
-        function openModal(id) { $(id).classList.add("show"); }
+        /* ---------- 小贴士：只由灯泡开关 ---------- */
+        var tipsOpen = false;
+        $("#btn-tips").addEventListener("click", function () {
+          tipsOpen = !tipsOpen;
+          $("#tips-pop").classList.toggle("show", tipsOpen);
+          this.setAttribute("aria-expanded", tipsOpen ? "true" : "false");
+        });
+
+        /* ---------- 登录（邮箱验证码，前端演示） ---------- */
+        var loginStep = "email";
+        function openLogin() {
+          loginStep = "email";
+          $("#email-field").hidden = false;
+          $("#code-field").hidden = true;
+          $("#login-back").hidden = true;
+          $("#login-submit").textContent = "发送验证码";
+          $("#login-sub").textContent = "输入邮箱获取验证码，首次登录会自动创建账号。登录后每天可翻译 4 期。";
+          $("#login-modal").classList.add("show");
+          setTimeout(function () { $("#login-email").focus(); }, 60);
+        }
         function closeModals() { $$(".modal-wrap").forEach(function (m) { m.classList.remove("show"); }); }
         $$("[data-close-modal]").forEach(function (b) { b.addEventListener("click", closeModals); });
         $$(".modal-wrap").forEach(function (m) {
           m.addEventListener("click", function (e) { if (e.target === m) closeModals(); });
         });
-        document.addEventListener("keydown", function (e) {
-          if (e.key === "Escape") { closeModals(); closeDrawer(); }
-        });
-        $("#btn-open-tips").addEventListener("click", function () { openModal("#tips-modal"); });
-
-        /* 登录：纯前端演示 */
-        var loginMode = "login";
-        function setLoginMode(mode) {
-          loginMode = mode;
-          var title = $("#login-title"), sub = $("#login-sub"),
-              submit = $("#login-submit"), pw = $("#pw-field"),
-              forgot = $("#link-forgot"), register = $("#link-register");
-          if (mode === "login") {
-            title.textContent = "邮箱登录";
-            sub.textContent = "登录后每天可翻译 4 期，历史记录跟着账号走。";
-            submit.textContent = "登录"; pw.style.display = "";
-            forgot.textContent = "忘记密码"; register.textContent = "注册新账号";
-          } else if (mode === "register") {
-            title.textContent = "注册新账号";
-            sub.textContent = "用邮箱注册，每天可翻译 4 期，历史记录跟着账号走。";
-            submit.textContent = "注册"; pw.style.display = "";
-            forgot.textContent = "忘记密码"; register.textContent = "已有账号，去登录";
-          } else {
-            title.textContent = "忘记密码";
-            sub.textContent = "输入注册邮箱，我们会发送重置密码的邮件。";
-            submit.textContent = "发送重置邮件"; pw.style.display = "none";
-            forgot.textContent = "想起密码了，去登录"; register.textContent = "注册新账号";
-          }
-        }
-        $("#btn-open-login").addEventListener("click", function () {
-          setLoginMode("login"); openModal("#login-modal");
-          setTimeout(function () { $("#login-email").focus(); }, 60);
-        });
-        $("#link-forgot").addEventListener("click", function () {
-          setLoginMode(loginMode === "forgot" ? "login" : "forgot");
-        });
-        $("#link-register").addEventListener("click", function () {
-          setLoginMode(loginMode === "register" ? "login" : "register");
-        });
+        $("#btn-open-login").addEventListener("click", openLogin);
+        $("#login-back").addEventListener("click", openLogin);
         $("#login-form").addEventListener("submit", function (e) {
           e.preventDefault();
-          closeModals();
-          toast("独立复刻版演示暂未接入账号服务，先以游客身份继续听吧");
+          if (loginStep === "email") {
+            loginStep = "code";
+            $("#email-field").hidden = true;
+            $("#code-field").hidden = false;
+            $("#login-back").hidden = false;
+            $("#login-submit").textContent = "登录";
+            $("#login-sub").textContent = "验证码已发送到 " + $("#login-email").value.trim() + "，输入验证码完成登录。";
+            setTimeout(function () { $("#login-code").focus(); }, 60);
+          } else {
+            closeModals();
+            toast("独立复刻版演示暂未接入账号服务，先以游客身份继续听吧");
+          }
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") { closeModals(); closeDrawer(); $("#timer-menu").classList.remove("show"); }
+          var tag = (e.target && e.target.tagName) || "";
+          if (e.code === "Space" && currentView === "workspace" &&
+              !$("#ws-player").hidden && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "BUTTON") {
+            e.preventDefault();
+            togglePlay();
+          }
         });
 
-        /* ---------- 合集列表 ---------- */
+        /* ---------- 合集：Money Stuff 单集 ---------- */
         var EPISODES = [
-          { t: "Lunch With Levine", cn: "与 Levine 共进午餐", m: "12月11日 · 41 分钟" },
-          { t: "Alpha Never Sleeps", cn: "阿尔法从不睡觉", m: "12月4日 · 35 分钟" },
-          { t: "Mary in America: Adriana Robertson", cn: "与 Adriana Robertson 聊聊", m: "11月27日 · 38 分钟" },
-          { t: "Fakeovers", cn: "假收购", m: "11月20日 · 31 分钟" },
-          { t: "Loser Mentality", cn: "输家心态", m: "11月13日 · 40 分钟" },
-          { t: "Friend Acquisition Rate", cn: "朋友获取率", m: "Money Stuff: The Podcast" },
-          { t: "Artisanal Human Money Stuff Podcast", cn: "手工人类版 Money Stuff", m: "Money Stuff: The Podcast" }
+          { t: "Lunch With Levine", d: "2026/12/11",
+            desc: "Matt Levine 与嘉宾联合主持 Mary Childs 聊合法的金融套利，机智拆解市场里那些看似荒诞的规则与交易。" },
+          { t: "Alpha Never Sleeps", d: "2026/12/04",
+            desc: "聊巴菲特、交易与股东投票：为什么有人愿意付钱请你不要工作，阿尔法又为什么从不睡觉。" },
+          { t: "Mary in America: Adriana Robertson", d: "2026/11/27",
+            desc: "Mary Childs 与 Adriana Robertson 的一期对谈。" },
+          { t: "Fakeovers", d: "2026/11/20",
+            desc: "聊 Anthropic IPO、预测 IPO 首日涨幅、三明治攻击，还有在酒吧里玩假收购角色扮演游戏。" },
+          { t: "Loser Mentality", d: "2026/11/13",
+            desc: "聊宝可梦卡牌市场、黄仁勋、AI 蜜罐与 Anthropic IPO，还有大模型会推荐你买什么股票。" },
+          { t: "Friend Acquisition Rate", d: "2026/11/06",
+            desc: "聊预测市场、数据中心暂停令、在工作中交新朋友，还有可逆的加密交易与洗钱损耗。" },
+          { t: "Artisanal Human Money Stuff Podcast", d: "2026/10/30",
+            desc: "手工人类版 Money Stuff 播客。" },
+          { t: "Tice Brown", d: "2026/10/23",
+            desc: "与嘉宾 Tice Brown 的一期对谈。" },
+          { t: "Release Me From This Demon", d: "2026/10/16",
+            desc: "把我从这个恶魔手里放出来。" },
+          { t: "Jeremy Maletz", d: "2026/10/09",
+            desc: "与 Susquehanna 预测市场负责人 Jeremy Maletz 聊对冲、选举因子与预测市场的相关性。" }
         ];
-        $("#ep-list").innerHTML = EPISODES.map(function (ep, i) {
-          return '<div class="ep-row"><div class="ep-idx">' + (i + 1) + '</div>' +
-            '<div class="ep-info"><div class="t">' + ep.t + '</div>' +
-            '<div class="m">' + ep.cn + " · " + ep.m + "</div></div>" +
-            '<button class="ep-listen" data-listen="' + ep.t.replace(/"/g, "&quot;") +
-            '" data-pod="Money Stuff: The Podcast">▶ 双语收听</button></div>';
+        $("#coll-count").textContent = EPISODES.length;
+        $("#coll-grid").innerHTML = EPISODES.map(function (ep, i) {
+          var num = ("0" + (i + 1)).slice(-2);
+          return '<article class="coll-card">' +
+            '<div class="coll-band"><span class="coll-num">' + num + "</span></div>" +
+            '<div class="coll-body">' +
+              '<div class="coll-date">' + ep.d + "</div>" +
+              '<h2 class="coll-ep-title">' + esc(ep.t) + "</h2>" +
+              '<p class="coll-desc">' + esc(ep.desc) + "</p>" +
+              '<div class="spacer"></div>' +
+              '<button class="listen-btn" data-listen="' + esc(ep.t) +
+                '" data-pod="Money Stuff: The Podcast">▶&nbsp;双语收听</button>' +
+              '<a class="orig-btn" href="https://www.xiaoyuzhoufm.com/podcast/6875c27b7ff8c9c6e901c13b" target="_blank" rel="noopener noreferrer">小宇宙原播客 <span aria-hidden="true">↗</span></a>' +
+            "</div></article>";
         }).join("");
 
         /* ---------- 示例双语字幕 ---------- */
@@ -828,7 +953,7 @@
         }
         $("#subs").innerHTML = SUBS.map(function (s, i) {
           return '<button class="sub-row" data-sub="' + i + '"><span class="ts">' + fmt(s.t) +
-            '</span><span class="en">' + s.en + '</span><span class="zh">' + s.zh + "</span></button>";
+            '</span><span class="en">' + esc(s.en) + '</span><span class="zh">' + esc(s.zh) + "</span></button>";
         }).join("");
 
         /* ---------- 历史（本次打开期间） ---------- */
@@ -842,8 +967,8 @@
           }
           box.innerHTML = history.map(function (h, i) {
             return '<div class="hist-item" role="button" tabindex="0" data-hist="' + i + '">' +
-              '<div class="info"><div class="t">' + h.title + '</div>' +
-              '<div class="m">' + h.pod + " · " + h.when + "</div></div>" +
+              '<div class="info"><div class="t">' + esc(h.title) + "</div>" +
+              '<div class="m">' + esc(h.pod) + " · " + esc(h.when) + "</div></div>" +
               '<button class="hist-del" data-del="' + i + '" aria-label="删除这条历史">✕</button></div>';
           }).join("");
         }
@@ -852,7 +977,7 @@
           if (del) {
             e.stopPropagation();
             history.splice(+del.getAttribute("data-del"), 1);
-            renderHistory();
+            renderHistory(); syncTopButton();
             toast("已删除这条历史");
             return;
           }
@@ -869,9 +994,10 @@
             ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
           history = history.filter(function (h) { return h.title !== title; });
           history.unshift({ title: title, pod: pod, when: when });
+          syncTopButton();
         }
 
-        /* ---------- 翻译流程（前端演示） ---------- */
+        /* ---------- 翻译流程（前端演示，示例字幕） ---------- */
         var translating = false;
         function startTranslate(title, pod) {
           if (translating) return;
@@ -899,7 +1025,7 @@
                 translating = false;
                 addHistory(title, pod);
                 showPlayer(title, pod);
-                toast("翻译完成，边听边看双语字幕吧");
+                toast("演示翻译完成，这是示例双语字幕");
               }, 420);
               return;
             }
@@ -910,7 +1036,6 @@
           }
           next();
         }
-
         function titleFromLink(link) {
           var m = link.match(/episode\/([A-Za-z0-9_-]+)/);
           return m ? "小宇宙播客 · " + m[1].slice(0, 18) : "小宇宙播客单集";
@@ -946,18 +1071,21 @@
         }
 
         /* ---------- 播放器（演示计时） ---------- */
-        var cur = 0, playing = false, speed = 1, tick = null;
+        var cur = 0, playing = false, speed = 1, tick = null, sleepTimer = null;
         var SPEEDS = [1, 1.25, 1.5, 2, 0.75], speedIdx = 0;
+        var curTitle = "", curPod = "";
         function showPlayer(title, pod) {
+          curTitle = title; curPod = pod;
           go("workspace");
           $("#ws-empty").hidden = true;
           $("#ws-translating").hidden = true;
           $("#ws-player").hidden = false;
           $("#p-title").textContent = title;
           $("#p-meta").textContent = pod + " · 中英双语字幕（示例片段）· 点任意一句可跳转";
+          $("#p-cover").textContent = pod.indexOf("Money") === 0 ? "$" : (pod.charAt(0) || "♪");
           $("#time-total").textContent = fmt(DURATION);
           cur = 0; setPlaying(false); renderPlayer();
-          window.scrollTo(0, 0);
+          window.scrollTo({top:0,behavior:"instant"});
         }
         function setPlaying(on) {
           playing = on;
@@ -974,6 +1102,10 @@
             }, 250);
           }
         }
+        function togglePlay() {
+          if (!playing && cur >= DURATION) cur = 0;
+          setPlaying(!playing); renderPlayer();
+        }
         function stopPlayback() { if (playing) setPlaying(false); }
         function renderPlayer() {
           $("#time-cur").textContent = fmt(cur);
@@ -986,10 +1118,7 @@
             r.classList.toggle("active", i === active);
           });
         }
-        $("#btn-play").addEventListener("click", function () {
-          if (!playing && cur >= DURATION) cur = 0;
-          setPlaying(!playing); renderPlayer();
-        });
+        $("#btn-play").addEventListener("click", togglePlay);
         $("#btn-back15").addEventListener("click", function () {
           cur = Math.max(0, cur - 15); renderPlayer();
         });
@@ -1018,17 +1147,49 @@
           renderPlayer();
           if (!playing) setPlaying(true);
         });
-        $("#btn-copy-en").addEventListener("click", function () {
-          copyText(SUBS.map(function (s) { return s.en; }).join("\n"), "已拷贝原文");
+        function bilingualText() {
+          return curTitle + "\n" + curPod + "\n\n" +
+            SUBS.map(function (s) { return s.en + "\n" + s.zh; }).join("\n\n");
+        }
+        $("#btn-copy").addEventListener("click", function () {
+          copyText(bilingualText(), "已拷贝中英对照文本");
         });
-        $("#btn-copy-zh").addEventListener("click", function () {
-          copyText(SUBS.map(function (s) { return s.zh; }).join("\n"), "已拷贝译文");
+        $("#btn-share").addEventListener("click", function () {
+          copyText(bilingualText(), "已拷贝分享文本，粘贴给朋友吧");
         });
-        $("#btn-copy-both").addEventListener("click", function () {
-          copyText(SUBS.map(function (s) { return s.en + "\n" + s.zh; }).join("\n\n"), "已拷贝中英对照");
+
+        /* 定时器 */
+        $("#btn-timer").addEventListener("click", function (e) {
+          e.stopPropagation();
+          var m = $("#timer-menu");
+          m.classList.toggle("show");
+          this.setAttribute("aria-expanded", m.classList.contains("show") ? "true" : "false");
+        });
+        document.addEventListener("click", function (e) {
+          if (!e.target.closest(".timer-wrap")) $("#timer-menu").classList.remove("show");
+        });
+        $("#timer-menu").addEventListener("click", function (e) {
+          var b = e.target.closest("[data-timer]");
+          if (!b) return;
+          var mins = +b.getAttribute("data-timer");
+          clearTimeout(sleepTimer);
+          $("#timer-menu").classList.remove("show");
+          if (!mins) {
+            $("#btn-timer").textContent = "定时器";
+            toast("定时器已关闭");
+            return;
+          }
+          $("#btn-timer").textContent = mins + " 分钟";
+          sleepTimer = setTimeout(function () {
+            setPlaying(false);
+            $("#btn-timer").textContent = "定时器";
+            toast("定时器到啦，已暂停播放");
+          }, mins * 60 * 1000);
+          toast("将在 " + mins + " 分钟后暂停播放");
         });
 
         renderHistory();
+        syncTopButton();
         syncStartButtons();
       })();
     </script>
