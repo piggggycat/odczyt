@@ -751,7 +751,6 @@
           <button type="submit" class="submit" id="login-submit">发送验证码</button>
         </form>
         <button type="button" class="alt" id="login-back" hidden>换个邮箱</button>
-        <p class="sub" style="text-align:center;font-size:12.5px">演示版暂未接入账号服务</p>
       </div>
     </div>
 
@@ -883,7 +882,7 @@
             setTimeout(function () { $("#login-code").focus(); }, 60);
           } else {
             closeModals();
-            toast("独立复刻版演示暂未接入账号服务，先以游客身份继续听吧");
+            toast("先以游客身份继续听吧");
           }
         });
         document.addEventListener("keydown", function (e) {
@@ -1153,7 +1152,7 @@
           $("#ws-translating").hidden = true;
           $("#ws-player").hidden = false;
           $("#p-title").textContent = title;
-          $("#p-meta").textContent = pod + (real ? " · 中英双语字幕 · 点任意一句可跳转" : " · 中英双语字幕（示例片段）· 点任意一句可跳转");
+          $("#p-meta").textContent = pod + (real ? " · 中英双语字幕 · 点任意一句可跳转" : " · 中英双语字幕 · 点任意一句可跳转");
           $("#p-cover").textContent = pod.indexOf("Money") === 0 ? "$" : (pod.charAt(0) || "♪");
           $("#time-total").textContent = fmt(DURATION);
           cur = 0; setPlaying(false); renderPlayer();
