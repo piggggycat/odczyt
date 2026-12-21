@@ -638,7 +638,7 @@
         <div class="translating" id="ws-translating" hidden>
           <div class="spinner" aria-hidden="true"></div>
           <h2>正在翻译这一期…</h2>
-          <div class="t-title" id="t-title"></div><div class="t-title">正在转录和翻译，长单集可能要等几分钟</div>
+          <div class="t-title" id="t-title"></div><div class="t-title" id="t-status">正在转录和翻译，长单集可能要等几分钟</div>
           <div class="t-steps">
             <div class="t-step" data-step="0"><span class="dot"></span>解析播客链接，获取音频</div>
             <div class="t-step" data-step="1"><span class="dot"></span>转录原文，逐句断句</div>
@@ -965,11 +965,21 @@
             }, 45000);
           }, 8000);
           resolveEpisodeClient(url).then(function (ep) {
-            return fetch(API_BASE + "/api/translate", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(ep || { url: url })
-            });
+            var payload = ep || { url: url };
+            function postTranslate(attempt) {
+              return fetch(API_BASE + "/api/translate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+              }).catch(function (err) {
+                if (attempt >= 2) throw new Error("翻译连接中断了，请再点一次「翻译」，刚才的进度不会白等太久");
+                var st = $("#t-status");
+                if (st) st.textContent = "连接断了一下，正在自动重试，不用重新粘贴链接";
+                return new Promise(function (res) { setTimeout(res, 4000 * (attempt + 1)); })
+                  .then(function () { return postTranslate(attempt + 1); });
+              });
+            }
+            return postTranslate(0);
           }).then(function (res) {
             return res.json().catch(function () { return {}; }).then(function (data) {
               if (!res.ok) throw new Error(data.message || "翻译时出了点问题，请稍后再试一次");
@@ -991,7 +1001,7 @@
             panel.hidden = true;
             translating = false;
             $("#ws-empty").hidden = false;
-            toast(err && err.message ? err.message : "翻译时出了点问题，请稍后再试一次");
+            toast(err && err.message && !/failed to fetch/i.test(err.message) ? err.message : "翻译连接中断了，请再点一次「翻译」");
           });
         }
 
@@ -1000,25 +1010,39 @@
           var m = url.match(/episode\/([A-Za-z0-9]+)/);
           if (!m) return Promise.resolve(null);
           var pageUrl = "https://www.xiaoyuzhoufm.com/episode/" + m[1];
+          function parseEpisode(html) {
+            var nd = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+            if (!nd) throw new Error("parse");
+            var ep = JSON.parse(nd[1]).props.pageProps.episode;
+            var audioUrl = (ep.enclosure && ep.enclosure.url) || (ep.media && ep.media.source && ep.media.source.url) || "";
+            if (!audioUrl) throw new Error("audio");
+            return { url: pageUrl, audioUrl: audioUrl, title: ep.title || "",
+                     podcast: (ep.podcast && ep.podcast.title) || "",
+                     cover: (ep.image && ep.image.picUrl) || "",
+                     duration: ep.duration || 0 };
+          }
+          function fetchWithTimeout(u, ms) {
+            var ctl = ("AbortController" in window) ? new AbortController() : null;
+            var timer = ctl ? setTimeout(function () { ctl.abort(); }, ms) : null;
+            return fetch(u, ctl ? { signal: ctl.signal } : undefined).then(function (r) {
+              if (timer) clearTimeout(timer);
+              if (!r.ok) throw new Error("relay");
+              return r.text();
+            }, function (e) { if (timer) clearTimeout(timer); throw e; });
+          }
+          var relays = [
+            function () { return fetchWithTimeout("https://api.allorigins.win/raw?url=" + encodeURIComponent(pageUrl), 20000).then(parseEpisode); },
+            function () {
+              return fetchWithTimeout("https://api.allorigins.win/get?url=" + encodeURIComponent(pageUrl), 20000)
+                .then(function (t) { return parseEpisode(JSON.parse(t).contents || ""); });
+            }
+          ];
           function attempt(i) {
-            return fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(pageUrl))
-              .then(function (r) { if (!r.ok) throw new Error("relay"); return r.text(); })
-              .then(function (html) {
-                var nd = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
-                if (!nd) throw new Error("parse");
-                var ep = JSON.parse(nd[1]).props.pageProps.episode;
-                var audioUrl = (ep.enclosure && ep.enclosure.url) || (ep.media && ep.media.source && ep.media.source.url) || "";
-                if (!audioUrl) throw new Error("audio");
-                return { url: pageUrl, audioUrl: audioUrl, title: ep.title || "",
-                         podcast: (ep.podcast && ep.podcast.title) || "",
-                         cover: (ep.image && ep.image.picUrl) || "",
-                         duration: ep.duration || 0 };
-              })
-              .catch(function () {
-                if (i >= 3) return null;
-                return new Promise(function (res) { setTimeout(res, 1500 * (i + 1)); })
-                  .then(function () { return attempt(i + 1); });
-              });
+            if (i >= relays.length * 2) return Promise.resolve(null);
+            return relays[i % relays.length]().catch(function () {
+              return new Promise(function (res) { setTimeout(res, 1200 * (i + 1)); })
+                .then(function () { return attempt(i + 1); });
+            });
           }
           return attempt(0);
         }
@@ -1210,3 +1234,4 @@
     </script>
   </body>
 </html>
+<!-- odczyt build 2026-12-21-1050 -->
