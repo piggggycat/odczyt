@@ -76,6 +76,10 @@ export default {
     try {
       const cached = await cacheGet(env, cacheId);
       if (cached) return json({ ...cached, cached: true }, 200, cors);
+      if (url.pathname === "/api/transcribe") {
+        const tcached = await cacheGet(env, cacheId + "-transcript");
+        if (tcached) return json(tcached, 200, cors);
+      }
 
       const ep = directAudio
         ? { title: String(body.title || ""), podcast: String(body.podcast || ""), cover: String(body.cover || ""), audioUrl: directAudio, duration: Number(body.duration) || 0 }
@@ -87,11 +91,13 @@ export default {
       const duration = ep.duration || estimateDuration(lines);
       const segments = assignTimes(lines, duration);
       if (url.pathname === "/api/transcribe") {
-        return json({
+        const tresult = {
           title: ep.title, podcast: ep.podcast, cover: ep.cover,
           audioUrl: ep.audioUrl, duration, segments, cached: false,
           episodeId: cacheId, needsTranslation: true,
-        }, 200, cors);
+        };
+        ctx.waitUntil(cachePut(env, cacheId + "-transcript", tresult));
+        return json(tresult, 200, cors);
       }
       const zhList = await translateAll(env, lines);
       segments.forEach((s, i) => { s.zh = zhList[i] || ""; });
