@@ -32,7 +32,7 @@ export default {
 
     const url = new URL(request.url);
     if (url.pathname === "/health") return json({ ok: true, service: "odczyt-backend" }, 200, cors);
-    const routes = ["/api/translate", "/api/transcribe", "/api/translate-batch", "/api/save-cache", "/api/start", "/api/job"];
+    const routes = ["/api/translate", "/api/transcribe", "/api/translate-batch", "/api/save-cache", "/api/start", "/api/job", "/api/transcribe-part", "/api/build-transcript"];
     if (!routes.includes(url.pathname) || request.method !== "POST") {
       return json({ error: "not_found", message: "接口不存在" }, 404, cors);
     }
@@ -64,6 +64,41 @@ export default {
       }
       ctx.waitUntil(cachePut(env, id, { ...result, cached: false }));
       return json({ ok: true }, 200, cors);
+    }
+
+    if (url.pathname === "/api/transcribe-part" || url.pathname === "/api/build-transcript") {
+      const epId = parseEpisodeId(body?.url || "");
+      const direct = typeof body?.audioUrl === "string" && body.audioUrl.startsWith("https://media.xyzcdn.net/") ? body.audioUrl : "";
+      if (!epId && !direct) return json({ error: "bad_url", message: "请粘贴小宇宙单集链接（episode 链接，不是播客主页）" }, 400, cors);
+      const cid = epId || ("audio-" + direct.split("/").pop().replace(/[^a-zA-Z0-9]/g, "").slice(0, 40));
+      try {
+        if (url.pathname === "/api/build-transcript") {
+          const text = String(body?.text || "");
+          const lines = segmentText(text);
+          if (!lines.length) throw new AppError("empty_transcript", "这一集没听出内容，换一集试试", 422);
+          const duration = Number(body.duration) || estimateDuration(lines);
+          const tresult = {
+            title: String(body.title || ""), podcast: String(body.podcast || ""), cover: String(body.cover || ""),
+            audioUrl: direct, duration, segments: assignTimes(lines, duration),
+            cached: false, episodeId: cid, needsTranslation: true,
+          };
+          await cachePut(env, cid + "-transcript", tresult);
+          return json(tresult, 200, cors);
+        }
+        const part = Math.max(0, Math.min(11, Number(body.part) || 0));
+        const parts = Math.max(1, Math.min(12, Number(body.parts) || 1));
+        const partKey = cid + "-part-" + parts + "-" + part;
+        const pcached = await cacheGet(env, partKey);
+        if (pcached && typeof pcached.text === "string") return json({ text: pcached.text, part, parts, cached: true }, 200, cors);
+        const ep = direct ? { audioUrl: direct } : await resolveEpisode(epId);
+        const text = await transcribePart(env, ep.audioUrl, part, parts);
+        await cachePut(env, partKey, { text });
+        return json({ text, part, parts, cached: false }, 200, cors);
+      } catch (e) {
+        const status = e instanceof AppError ? e.status : 500;
+        const message = e instanceof AppError ? e.message : "转录时出了点问题，正在重试";
+        return json({ error: "part_failed", message }, status, cors);
+      }
     }
 
     if (url.pathname === "/api/job") {
@@ -259,6 +294,30 @@ async function transcribe(env, audioUrl) {
   if (!res.ok) throw new AppError("transcribe_failed", "转录失败（" + res.status + "），换一集 40 分钟内的试试", 502);
   const data = await res.json().catch(() => ({}));
   // SenseVoice may emit tags like <|en|><|NEUTRAL|><|Speech|> — strip them.
+  return String(data.text || "").replace(/<[^>]*>/g, "").trim();
+}
+
+async function transcribePart(env, audioUrl, part, parts) {
+  const audioRes = await fetch(audioUrl, {
+    headers: { "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15", "Referer": "https://www.xiaoyuzhoufm.com/" },
+  });
+  if (!audioRes.ok) throw new AppError("audio_fetch_failed", "拿不到这一集的音频，换一集试试", 502);
+  const buf = await audioRes.arrayBuffer();
+  if (buf.byteLength > MAX_AUDIO_BYTES) throw new AppError("too_long", "这一集太长了，先换一集短一点的试试", 422);
+  const isMp3 = audioUrl.includes(".mp3");
+  const chunk = Math.ceil(buf.byteLength / parts);
+  const slice = isMp3 && parts > 1 ? buf.slice(part * chunk, Math.min(buf.byteLength, (part + 1) * chunk)) : buf;
+  const form = new FormData();
+  form.append("file", new Blob([slice], { type: isMp3 ? "audio/mpeg" : "audio/mp4" }), isMp3 ? "episode.mp3" : "episode.m4a");
+  form.append("model", ASR_MODEL);
+  const res = await fetch(SF_BASE + "/audio/transcriptions", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + cleanKey(env) },
+    body: form,
+  });
+  if (res.status === 429) throw new AppError("quota", "今天的免费额度用完了，明天再来听这一集", 429);
+  if (!res.ok) throw new AppError("transcribe_failed", "转录失败（" + res.status + "），正在重试", 502);
+  const data = await res.json().catch(() => ({}));
   return String(data.text || "").replace(/<[^>]*>/g, "").trim();
 }
 
