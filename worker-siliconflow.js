@@ -31,7 +31,7 @@ export default {
 
     const url = new URL(request.url);
     if (url.pathname === "/health") return json({ ok: true, service: "odczyt-backend" }, 200, cors);
-    const routes = ["/api/translate", "/api/transcribe", "/api/translate-batch", "/api/save-cache"];
+    const routes = ["/api/translate", "/api/transcribe", "/api/translate-batch", "/api/save-cache", "/api/debug-translate"];
     if (!routes.includes(url.pathname) || request.method !== "POST") {
       return json({ error: "not_found", message: "接口不存在" }, 404, cors);
     }
@@ -42,6 +42,16 @@ export default {
     let body;
     try { body = await request.json(); } catch { return json({ error: "bad_json", message: "请求格式不对" }, 400, cors); }
 
+    if (url.pathname === "/api/debug-translate") {
+      const res = await fetch(`${SF_BASE}/chat/completions`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${String(env.SILICONFLOW_API_KEY).replace(/\s+/g, "")}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model: MT_MODEL, temperature: 0.2,
+          messages: [{ role: "user", content: "把下面的文本翻译成中文，不要额外解释。\nHello world." }] }),
+      });
+      const text = await res.text();
+      return json({ status: res.status, body: text.slice(0, 500) }, 200, cors);
+    }
     // Short requests only: the browser translates batch by batch, so one
     // dropped connection retries one batch instead of failing the episode.
     if (url.pathname === "/api/translate-batch") {
