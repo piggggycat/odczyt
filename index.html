@@ -308,16 +308,17 @@
       .hist-item .m{font-size:12px;color:var(--slate-faint);margin-top:5px}
       .hist-del{flex:0 0 auto;width:32px;height:32px;border-radius:8px;color:var(--slate-faint);font-size:15px}
       .hist-del:hover{color:#B03A2E;background:#FDECEA}
-      .dev-card{margin-top:16px;width:100%;text-align:left;background:var(--amber-pale);
+      .dev-card{margin-top:16px;width:100%;text-align:center;background:var(--amber-pale);
         border:1px solid var(--ws-line2);border-radius:20px;padding:16px 17px}
       .dev-card:hover{border-color:var(--amber)}
-      .dev-card .row1{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:500;color:#B45309;line-height:1.55}
+      .dev-card .row1{display:flex;align-items:center;justify-content:center;gap:9px;font-size:13.5px;font-weight:500;color:#B45309;line-height:1.55}
       .dev-card .dot-live{width:9px;height:9px;border-radius:50%;background:#4CAF6D;flex:0 0 auto;
         box-shadow:0 0 0 0 rgba(76,175,109,.5);animation:pulse 1.8s infinite}
       @keyframes pulse{70%{box-shadow:0 0 0 7px rgba(76,175,109,0)}100%{box-shadow:0 0 0 0 rgba(76,175,109,0)}}
-      .dev-card .row2{display:flex;align-items:center;gap:9px;margin-top:11px;font-size:14px;color:var(--slate);flex-wrap:wrap}
+      .dev-card .row2{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:11px;font-size:14px;color:var(--slate);flex-wrap:wrap}
       .dev-card .wx{font-weight:600;letter-spacing:.02em;color:var(--slate-d)}
-      .dev-card .copy-chip{margin-left:auto;font-size:12px;font-weight:500;color:#EA580C;
+      .dev-card .row3{display:flex;align-items:center;justify-content:center;margin-top:11px}
+      .dev-card .copy-chip{margin-left:0;font-size:12px;font-weight:500;color:#EA580C;
         background:#FFF3E8;border:1px solid #F0D9C4;padding:5px 11px;border-radius:999px}
 
       .toast{position:fixed;left:50%;bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -552,16 +553,16 @@
       </header>
       <main class="tut-main">
         <button class="tut-back" data-go="home"><span aria-hidden="true">←</span> 返回首页</button>
-        <div class="tut-eyebrow">How it works</div>
-        <h1 class="tut-title">三步，开始<span class="accent">双语收听</span></h1>
-        <p class="tut-sub">不用下载音频，也不用自己找字幕。复制一期英文播客的链接，剩下的交给 Odczyt。</p>
+        <div class="tut-eyebrow">Odczyt Guide · 使用教程</div>
+        <h1 class="tut-title">三步开始，<span class="accent">边听边读</span></h1>
+        <p class="tut-sub">复制小宇宙播客链接，粘贴到 Odczyt，即可生成中英双语字幕。</p>
         <div class="steps">
-          <div class="step"><div class="n">1</div><h3>复制单集链接</h3>
-            <p>在小宇宙打开一期英文播客，点分享，复制这一期的单集链接。</p></div>
-          <div class="step"><div class="n">2</div><h3>粘贴，开始翻译</h3>
-            <p>把链接粘贴到 Odczyt 的输入框，点「开始翻译」，稍等片刻。</p></div>
-          <div class="step"><div class="n">3</div><h3>边听边读</h3>
-            <p>一句原文、一句中文对照着，边听原声边读字幕；点任意一句就能跳到那里。</p></div>
+          <div class="step"><div class="n">01</div><h3>复制小宇宙播客链接</h3>
+            <p>在小宇宙打开任意英文播客单集，点右上角分享，复制链接。</p></div>
+          <div class="step"><div class="n">02</div><h3>粘贴链接，开始翻译</h3>
+            <p>把链接粘贴到 Odczyt 首页输入框，点「开始翻译」，稍等片刻即可生成双语字幕。</p></div>
+          <div class="step"><div class="n">03</div><h3>播放音频，跟读双语字幕</h3>
+            <p>点击播放开始收听。字幕会随音频高亮，你也可以点击任意字幕句子跳转到对应位置。</p></div>
         </div>
 
         <div class="tut-sec">
@@ -704,7 +705,8 @@
       <div class="hist-list" id="hist-list"></div>
       <button class="dev-card" id="dev-card" aria-label="复制开发者微信号">
         <span class="row1"><span class="dot-live" aria-hidden="true"></span>开发者日常在线 · 欢迎添加微信反馈 Bug</span>
-        <span class="row2">微信 <span class="wx">ARoomofOneisOwn</span><span class="copy-chip">点击复制</span></span>
+        <span class="row2">微信 <span class="wx">ARoomofOneisOwn</span></span>
+        <span class="row3"><span class="copy-chip">点击复制</span></span>
       </button>
     </aside>
 
@@ -1234,4 +1236,4 @@
     </script>
   </body>
 </html>
-<!-- odczyt build 2026-12-21-1050 -->
+<!-- odczyt build 2026-12-21-1053 -->
