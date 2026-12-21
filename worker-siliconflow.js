@@ -32,7 +32,7 @@ export default {
 
     const url = new URL(request.url);
     if (url.pathname === "/health") return json({ ok: true, service: "odczyt-backend" }, 200, cors);
-    const routes = ["/api/translate", "/api/transcribe", "/api/translate-batch", "/api/save-cache"];
+    const routes = ["/api/translate", "/api/transcribe", "/api/translate-batch", "/api/save-cache", "/api/start", "/api/job"];
     if (!routes.includes(url.pathname) || request.method !== "POST") {
       return json({ error: "not_found", message: "接口不存在" }, 404, cors);
     }
@@ -66,12 +66,28 @@ export default {
       return json({ ok: true }, 200, cors);
     }
 
+    if (url.pathname === "/api/job") {
+      const jid = String(body?.jobId || "").replace(/[^a-zA-Z0-9-]/g, "").slice(0, 80);
+      const job = jid ? await cacheGet(env, "job-" + jid) : null;
+      if (!job) return json({ status: "unknown", message: "任务不见了，请再点一次翻译" }, 200, cors);
+      return json(job, 200, cors);
+    }
+
     const episodeId = parseEpisodeId(body?.url || "");
     const directAudio = typeof body?.audioUrl === "string" && body.audioUrl.startsWith("https://media.xyzcdn.net/") ? body.audioUrl : "";
     if (!episodeId && !directAudio) {
       return json({ error: "bad_url", message: "请粘贴小宇宙单集链接（episode 链接，不是播客主页）" }, 400, cors);
     }
     const cacheId = episodeId || ("audio-" + directAudio.split("/").pop().replace(/[^a-zA-Z0-9]/g, "").slice(0, 40));
+
+    if (url.pathname === "/api/start") {
+      const existing = await cacheGet(env, "job-" + cacheId);
+      if (!existing || existing.status === "failed") {
+        await cachePut(env, "job-" + cacheId, { status: "running", stage: "transcribe", done: 0, total: 0 });
+        ctx.waitUntil(runJob(env, body, cacheId, episodeId, directAudio));
+      }
+      return json({ jobId: cacheId, status: "running" }, 200, cors);
+    }
 
     try {
       const cached = await cacheGet(env, cacheId);
@@ -324,6 +340,47 @@ async function translateOne(env, line, attempt = 0, batched = false) {
   if (!res.ok) throw new Error("translate_failed");
   const data = await res.json();
   return String(data.choices?.[0]?.message?.content || "").trim();
+}
+
+// --- Async job: server keeps working, browser only polls ----------------------
+async function runJob(env, body, cacheId, episodeId, directAudio) {
+  try {
+    const cached = await cacheGet(env, cacheId);
+    if (cached) {
+      await cachePut(env, "job-" + cacheId, { status: "done", result: { ...cached, cached: true } });
+      return;
+    }
+    let tresult = await cacheGet(env, cacheId + "-transcript");
+    if (!tresult) {
+      const ep = directAudio
+        ? { title: String(body.title || ""), podcast: String(body.podcast || ""), cover: String(body.cover || ""), audioUrl: directAudio, duration: Number(body.duration) || 0 }
+        : await resolveEpisode(episodeId);
+      const text = await transcribe(env, ep.audioUrl);
+      const lines = segmentText(text);
+      if (!lines.length) throw new AppError("empty_transcript", "这一集没听出内容，换一集试试", 422);
+      const duration = ep.duration || estimateDuration(lines);
+      tresult = {
+        title: ep.title, podcast: ep.podcast, cover: ep.cover,
+        audioUrl: ep.audioUrl, duration, segments: assignTimes(lines, duration),
+        cached: false, episodeId: cacheId, needsTranslation: true,
+      };
+      await cachePut(env, cacheId + "-transcript", tresult);
+    }
+    const segs = tresult.segments;
+    const total = Math.ceil(segs.length / 12);
+    for (let i = 0, batch = 0; i < segs.length; i += 12, batch++) {
+      const slice = segs.slice(i, i + 12).map(s => s.en || "");
+      const zh = await translateAll(env, slice).catch(() => []);
+      zh.forEach((z, j) => { if (segs[i + j]) segs[i + j].zh = z || ""; });
+      await cachePut(env, "job-" + cacheId, { status: "running", stage: "translate", done: batch + 1, total });
+    }
+    const result = { ...tresult, segments: segs, needsTranslation: false };
+    await cachePut(env, cacheId, result);
+    await cachePut(env, "job-" + cacheId, { status: "done", result });
+  } catch (e) {
+    const message = e instanceof AppError ? e.message : "翻译时出了点问题，请稍后再试一次";
+    await cachePut(env, "job-" + cacheId, { status: "failed", message }).catch(() => {});
+  }
 }
 
 // --- Cache: KV if bound, else Cache API ----------------------------------------
