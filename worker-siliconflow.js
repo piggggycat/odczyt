@@ -20,7 +20,7 @@ const TRANSLATE_CONCURRENCY = 6;
 export default {
   async fetch(request, env, ctx) {
     const reqOrigin = request.headers.get("Origin") || "";
-    const origin = /^https:\/\/(piggggycat\.github\.io|odczyt[a-z0-9-]*\.pages\.dev)$/.test(reqOrigin) ? reqOrigin : (env.ALLOWED_ORIGIN || "https://piggggycat.github.io");
+    const origin = /^https:\/\/(piggggycat\.github\.io|odczyt[a-z0-9-]*\.pages\.dev)/.test(reqOrigin) && reqOrigin.split("/").length === 3 ? reqOrigin : (env.ALLOWED_ORIGIN || "https://piggggycat.github.io");
     const cors = {
       "Access-Control-Allow-Origin": origin,
       "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
@@ -31,7 +31,7 @@ export default {
 
     const url = new URL(request.url);
     if (url.pathname === "/health") return json({ ok: true, service: "odczyt-backend" }, 200, cors);
-    const routes = ["/api/translate", "/api/transcribe", "/api/translate-batch", "/api/save-cache", "/api/debug-translate"];
+    const routes = ["/api/translate", "/api/transcribe", "/api/translate-batch", "/api/save-cache"];
     if (!routes.includes(url.pathname) || request.method !== "POST") {
       return json({ error: "not_found", message: "接口不存在" }, 404, cors);
     }
@@ -42,16 +42,6 @@ export default {
     let body;
     try { body = await request.json(); } catch { return json({ error: "bad_json", message: "请求格式不对" }, 400, cors); }
 
-    if (url.pathname === "/api/debug-translate") {
-      const res = await fetch(`${SF_BASE}/chat/completions`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${String(env.SILICONFLOW_API_KEY).replace(/\s+/g, "")}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ model: MT_MODEL, temperature: 0.2,
-          messages: [{ role: "user", content: "把下面的文本翻译成中文，不要额外解释。\nHello world." }] }),
-      });
-      const text = await res.text();
-      return json({ status: res.status, body: text.slice(0, 500) }, 200, cors);
-    }
     // Short requests only: the browser translates batch by batch, so one
     // dropped connection retries one batch instead of failing the episode.
     if (url.pathname === "/api/translate-batch") {
@@ -133,14 +123,14 @@ function parseEpisodeId(input) {
 
 // --- Xiaoyuzhou episode resolution (public page, no login) --------------------
 async function resolveEpisode(episodeId) {
-  const pageUrl = `https://www.xiaoyuzhoufm.com/episode/${episodeId}`;
+  const pageUrl = "https://www.xiaoyuzhoufm.com/episode/" + episodeId;
   const pageHeaders = { "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", "Accept-Language": "zh-CN,zh;q=0.9", "Accept": "text/html,application/xhtml+xml" };
   let res = await fetch(pageUrl, { headers: pageHeaders }).catch(() => null);
   if (!res || !res.ok) {
     // Xiaoyuzhou WAF rejects workerd TLS fingerprint; fall back to a public relay.
     for (let i = 0; i < 4 && (!res || !res.ok); i++) {
       if (i) await sleep(1500 * i);
-      res = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(pageUrl)}`, { headers: pageHeaders }).catch(() => null);
+      res = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(pageUrl), { headers: pageHeaders }).catch(() => null);
     }
   }
   if (!res || !res.ok) throw new AppError("episode_fetch_failed", "打不开这一集的页面，确认链接没错再试", 502);
@@ -172,14 +162,14 @@ async function resolveEpisode(episodeId) {
 }
 
 function metaContent(html, prop) {
-  const m = html.match(new RegExp(`<meta[^>]+property=["']${prop}["'][^>]+content=["']([^"']*)["']`))
-        || html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]+property=["']${prop}["']`));
+  const m = html.match(new RegExp("<meta[^>]+property=[\"']" + prop + "[\"'][^>]+content=[\"']([^\"']*)[\"']"))
+        || html.match(new RegExp("<meta[^>]+content=[\"']([^\"']*)[\"'][^>]+property=[\"']" + prop + "[\"']"));
   return m ? decodeEntities(m[1]) : "";
 }
 function decodeEntities(s) {
   return s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 }
-function cleanTitle(t) { return t.replace(/\s*[|｜-]\s*小宇宙.*$/, "").trim(); }
+function cleanTitle(t) { return t.replace(/\s*[|｜-]\s*小宇宙.*/, "").trim(); }
 
 function findEpisodeFields(root) {
   const out = { title: "", cover: "", podcast: "", audioUrl: "", duration: 0 };
@@ -220,13 +210,13 @@ async function transcribe(env, audioUrl) {
   form.append("file", new Blob([buf], { type: isMp3 ? "audio/mpeg" : "audio/mp4" }), isMp3 ? "episode.mp3" : "episode.m4a");
   form.append("model", ASR_MODEL);
 
-  const res = await fetch(`${SF_BASE}/audio/transcriptions`, {
+  const res = await fetch(SF_BASE + "/audio/transcriptions", {
     method: "POST",
-    headers: { Authorization: `Bearer ${String(env.SILICONFLOW_API_KEY).replace(/\s+/g, "")}` },
+    headers: { Authorization: "Bearer " + String(env.SILICONFLOW_API_KEY).replace(/\s+/g, "") },
     body: form,
   });
   if (res.status === 429) throw new AppError("quota", "今天的免费额度用完了，明天再来听这一集", 429);
-  if (!res.ok) throw new AppError("transcribe_failed", `转录失败（${res.status}），换一集 40 分钟内的试试`, 502);
+  if (!res.ok) throw new AppError("transcribe_failed", "转录失败（" + res.status + "），换一集 40 分钟内的试试", 502);
   const data = await res.json().catch(() => ({}));
   // SenseVoice may emit tags like <|en|><|NEUTRAL|><|Speech|> — strip them.
   return String(data.text || "").replace(/<\|[^|]*\|>/g, "").trim();
@@ -236,7 +226,7 @@ async function transcribe(env, audioUrl) {
 function segmentText(text) {
   const clean = text.replace(/\s+/g, " ").trim();
   if (!clean) return [];
-  const sentences = clean.match(/[^.!?。！？]+[.!?。！？]+["'”’)]?\s*|[^.!?。！？]+$/g) || [clean];
+  const sentences = clean.match(/[^.!?。！？]+[.!?。！？]+["'”’)]?\s*|[^.!?。！？]+/g) || [clean];
   const lines = [];
   let cur = "";
   for (const s of sentences) {
@@ -275,12 +265,12 @@ async function translateAll(env, lines) {
     while (idx < batches.length) {
       const start = batches[idx++];
       const slice = lines.slice(start, start + BATCH);
-      const numbered = slice.map((l, j) => `[${j + 1}] ${l}`).join("\n");
+      const numbered = slice.map((l, j) => "[" + (j + 1) + "] " + l).join("\n");
       try {
         const text = await translateOne(env, numbered, 0, true);
         const parts = text.split(/\n(?=\[\d+\]\s*)/);
         for (const part of parts) {
-          const m = part.match(/^\[(\d+)\]\s*([\s\S]*)$/);
+          const m = part.match(/^\[(\d+)\]\s*([\s\S]*)/);
           if (m) out[start + Number(m[1]) - 1] = m[2].trim();
         }
       } catch {}
@@ -293,13 +283,13 @@ async function translateAll(env, lines) {
   return out;
 }
 async function translateOne(env, line, attempt = 0, batched = false) {
-  const res = await fetch(`${SF_BASE}/chat/completions`, {
+  const res = await fetch(SF_BASE + "/chat/completions", {
     method: "POST",
-    headers: { Authorization: `Bearer ${String(env.SILICONFLOW_API_KEY).replace(/\s+/g, "")}`, "Content-Type": "application/json" },
+    headers: { Authorization: "Bearer " + String(env.SILICONFLOW_API_KEY).replace(/\s+/g, ""), "Content-Type": "application/json" },
     body: JSON.stringify({
       model: MT_MODEL,
       temperature: 0.2,
-      messages: [{ role: "user", content: batched ? `把下面带编号的英文逐条翻译成中文，保持编号和换行，不要额外解释。\n${line}` : `把下面的文本翻译成中文，不要额外解释。\n${line}` }],
+      messages: [{ role: "user", content: batched ? "把下面带编号的英文逐条翻译成中文，保持编号和换行，不要额外解释。\n" + line : "把下面的文本翻译成中文，不要额外解释。\n" + line }],
     }),
   });
   if (res.status === 429 && attempt < 5) {
@@ -314,16 +304,16 @@ async function translateOne(env, line, attempt = 0, batched = false) {
 // --- Cache: KV if bound, else Cache API ----------------------------------------
 async function cacheGet(env, episodeId) {
   if (env.CACHE_KV) {
-    const v = await env.CACHE_KV.get(`ep:v2:${episodeId}`, "json").catch(() => null);
+    const v = await env.CACHE_KV.get("ep:v2:" + episodeId, "json").catch(() => null);
     if (v) return v;
   }
   const hit = await caches.default.match(cacheKey(episodeId)).catch(() => null);
   return hit ? hit.json().catch(() => null) : null;
 }
 async function cachePut(env, episodeId, result) {
-  if (env.CACHE_KV) await env.CACHE_KV.put(`ep:v2:${episodeId}`, JSON.stringify(result)).catch(() => {});
+  if (env.CACHE_KV) await env.CACHE_KV.put("ep:v2:" + episodeId, JSON.stringify(result)).catch(() => {});
   await caches.default.put(cacheKey(episodeId),
     new Response(JSON.stringify(result), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=604800" } })
   ).catch(() => {});
 }
-function cacheKey(episodeId) { return new Request(`https://odczyt-cache.internal/ep/v2/${episodeId}`); }
+function cacheKey(episodeId) { return new Request("https://odczyt-cache.internal/ep/v2/" + episodeId); }
