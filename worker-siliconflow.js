@@ -14,7 +14,7 @@
 const SF_BASE = "https://api.siliconflow.cn/v1";
 const ASR_MODEL = "FunAudioLLM/SenseVoiceSmall";
 const MT_MODEL = "tencent/Hunyuan-MT-7B";
-const MAX_AUDIO_BYTES = 50 * 1024 * 1024; // SiliconFlow upload limit ~50MB / 1h
+const MAX_AUDIO_BYTES = 120 * 1024 * 1024; // SiliconFlow upload limit ~50MB / 1h
 const TRANSLATE_CONCURRENCY = 6;
 
 export default {
@@ -227,7 +227,7 @@ async function transcribe(env, audioUrl) {
   if (!audioRes.ok) throw new AppError("audio_fetch_failed", "拿不到这一集的音频，换一集试试", 502);
   const buf = await audioRes.arrayBuffer();
   if (buf.byteLength > MAX_AUDIO_BYTES) {
-    throw new AppError("too_long", "这一集太长了，先换一集 50 分钟以内的试试", 422);
+    throw new AppError("too_long", "这一集太长了，先换一集短一点的试试", 422);
   }
   const form = new FormData();
   const isMp3 = audioUrl.includes(".mp3");
