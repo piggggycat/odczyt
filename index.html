@@ -966,25 +966,68 @@
               steps[2].className = "t-step doing"; fill.style.width = "78%";
             }, 45000);
           }, 8000);
-          resolveEpisodeClient(url).then(function (ep) {
-            var payload = ep || { url: url };
-            function postTranslate(attempt) {
-              return fetch(API_BASE + "/api/translate", {
+          function postJson(path, payload, retries) {
+            function attempt(n) {
+              return fetch(API_BASE + path, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload)
+              }).then(function (res) {
+                return res.json().catch(function () { return {}; }).then(function (data) {
+                  if (!res.ok) {
+                    var err = new Error(data.message || "翻译时出了点问题，请稍后再试一次");
+                    err.status = res.status;
+                    throw err;
+                  }
+                  return data;
+                });
               }).catch(function (err) {
-                if (attempt >= 2) throw new Error("翻译连接中断了，请再点一次「翻译」，刚才的进度不会白等太久");
+                var retryable = !err.status || err.status >= 500 || err.status === 429;
+                if (!retryable || n >= retries) throw err;
                 var st = $("#t-status");
                 if (st) st.textContent = "连接断了一下，正在自动重试，不用重新粘贴链接";
-                return new Promise(function (res) { setTimeout(res, 4000 * (attempt + 1)); })
-                  .then(function () { return postTranslate(attempt + 1); });
+                return new Promise(function (res) { setTimeout(res, 3000 * (n + 1)); })
+                  .then(function () { return attempt(n + 1); });
               });
             }
-            return postTranslate(0);
-          }).then(function (res) {
-            return res.json().catch(function () { return {}; }).then(function (data) {
-              if (!res.ok) throw new Error(data.message || "翻译时出了点问题，请稍后再试一次");
+            return attempt(0);
+          }
+          resolveEpisodeClient(url).then(function (ep) {
+            var payload = ep || { url: url };
+            return postJson("/api/transcribe", payload, 2);
+          }).then(function (data) {
+            if (!data.needsTranslation || !data.segments || !data.segments.length) return data;
+            var lines = data.segments.map(function (sg) { return sg.en || ""; });
+            var batches = [];
+            for (var i = 0; i < lines.length; i += 12) batches.push(i);
+            var done = 0, next = 0;
+            function runBatch() {
+              if (next >= batches.length) return Promise.resolve();
+              var start = batches[next++];
+              var slice = lines.slice(start, start + 12);
+              return postJson("/api/translate-batch", { lines: slice }, 3)
+                .then(function (r) {
+                  (r.zh || []).forEach(function (zh, j) {
+                    if (data.segments[start + j]) data.segments[start + j].zh = zh || "";
+                  });
+                })
+                .catch(function () { /* one batch failing leaves English only, never fails the episode */ })
+                .then(function () {
+                  done++;
+                  fill.style.width = Math.round(48 + 48 * done / batches.length) + "%";
+                  var st = $("#t-status");
+                  if (st) st.textContent = "正在翻译字幕 " + done + " / " + batches.length + " 批";
+                  return runBatch();
+                });
+            }
+            return Promise.all([runBatch(), runBatch()]).then(function () {
+              if (data.episodeId) {
+                fetch(API_BASE + "/api/save-cache", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ episodeId: data.episodeId, result: data })
+                }).catch(function () {});
+              }
               return data;
             });
           }).then(function (data) {
@@ -1236,4 +1279,4 @@
     </script>
   </body>
 </html>
-<!-- odczyt build 2026-12-21-1053 -->
+<!-- odczyt build 2026-12-21-1100 -->
