@@ -13,7 +13,7 @@
         --ink:#292D27; --body:#63695E; --faint:#8A9287;
         --orange:#B96031; --orange-d:#A65226; --green:#3E574A; --green-d:#33493D;
         --sage:#73857A; --line:#DDD9C9; --chip:#ECE9DB;
-        /* 工作区 / 播放器 / 抽屉 / 登录 */
+        /* 工作区 / 播放器 / 抽屉 */
         --ws-bg:#FFFBEF; --ws-card:#FFFFFF; --ws-line:#F3E5C0; --ws-line2:#EAD9A8;
         --amber:#F59E0B; --amber-soft:#FEF3C7; --amber-pale:#FFFBEB;
         --slate:#475569; --slate-d:#334155; --slate-faint:#94A3B8;
@@ -320,28 +320,6 @@
       .dev-card .copy-chip{margin-left:auto;font-size:12px;font-weight:500;color:#EA580C;
         background:#FFF3E8;border:1px solid #F0D9C4;padding:5px 11px;border-radius:999px}
 
-      /* ---------- 登录弹窗 ---------- */
-      .modal-wrap{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
-        background:rgba(41,32,14,.58);padding:20px}
-      .modal-wrap.show{display:flex}
-      .modal{background:#FFFCF5;border-radius:20px;width:min(448px,100%);padding:28px;
-        box-shadow:0 24px 60px rgba(80,60,20,.35);position:relative;max-height:88vh;overflow-y:auto}
-      .modal .x{position:absolute;top:24px;right:24px;width:28px;height:28px;min-height:28px;border-radius:8px;
-        background:transparent;color:var(--ink);font-size:14px}
-      .modal-icon{width:48px;height:48px;border-radius:14px;background:#FEF3C6;
-        display:flex;align-items:center;justify-content:center;color:#B96031}
-      .modal h2{font-size:24px;font-weight:700;color:#1E293B;margin:24px 0 0;line-height:1.35}
-      .modal .sub{color:#64748B;font-size:14px;margin-top:18px;line-height:1.72}
-      .field{margin-top:28px}
-      .field label{display:block;font-size:14px;font-weight:600;color:#334155;margin-bottom:12px}
-      .field input{width:100%;height:44px;border:1px solid var(--ws-line2);background:#fff;border-radius:12px;
-        padding:0 14px;font-size:15px;outline:none;color:var(--slate-d)}
-      .field input:focus{border-color:var(--amber)}
-      .modal .submit{width:100%;height:48px;margin-top:18px;background:#FE9A00;color:#fff;
-        font-size:15px;font-weight:600;border-radius:12px;box-shadow:none}
-      .modal .alt{display:block;margin:14px auto 0;font-size:13px;color:var(--slate);padding:8px 12px}
-      .modal .alt:hover{color:#EA580C}
-
       .toast{position:fixed;left:50%;bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
         transform:translate(-50%,16px);background:#33302A;color:#FAF8F0;font-size:14px;font-weight:400;
         padding:13px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:.28s;z-index:100;
@@ -418,7 +396,7 @@
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#BC5F30" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="#BC5F30" stroke="none"/><path d="M12 14.5V21"/><path d="M8.5 8.5a5 5 0 0 1 7 0"/><path d="M5.6 5.6a9 9 0 0 1 12.8 0"/><path d="M8.5 15.5a5 5 0 0 1-1.6-3.6M15.5 15.5a5 5 0 0 0 1.6-3.6"/></svg>
           Odczyt
         </button>
-        <button class="top-btn" id="btn-top-action">登录</button>
+        <button class="top-btn" id="btn-top-action">进入我的历史</button>
       </header>
 
       <main class="home-main">
@@ -595,10 +573,10 @@
           </ul>
         </div>
         <div class="tut-sec">
-          <div class="k">02</div><h3>游客与登录</h3>
+          <div class="k">02</div><h3>不用注册</h3>
           <ul>
-            <li>游客每天可以翻译 <strong>2 期</strong>，不用注册就能直接开始。</li>
-            <li>邮箱登录后每天可以翻译 <strong>4 期</strong>，翻译历史也会跟着账号走，换设备也能接着听。</li>
+            <li>不用注册，粘贴单集链接就能直接开始翻译。</li>
+            <li>翻译过的播客会保存在这个浏览器里，随时回来接着阅读、接着听。</li>
             <li>翻译过的播客都在「翻译历史」里，随时回来接着阅读、接着听。</li>
           </ul>
         </div>
@@ -622,7 +600,7 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9.5h11V10"/></svg>
             返回首页
           </button>
-          <button class="ws-login" id="btn-open-login">邮箱登录</button>
+          <span aria-hidden="true" style="flex:0 0 72px"></span>
         </div>
 
         <div class="ws-toolbar">
@@ -640,7 +618,7 @@
           <div class="tips-pop" id="tips-pop" role="note" aria-label="使用小贴士">
             <h2>使用小贴士</h2>
             <ul class="tips-list">
-              <li><span class="n">1</span><span>游客每天可翻译 <b>2 期</b>，邮箱登录后每天 <b>4 期</b>。</span></li>
+              <li><span class="n">1</span><span>不用注册，粘贴单集链接就能开始翻译。</span></li>
               <li><span class="n">2</span><span>播放时按 <kbd>空格</kbd> 可以暂停，再按一次继续。</span></li>
               <li><span class="n">3</span><span>点任意一句字幕，就能跳到那一句开始听。</span></li>
               <li><span class="n">4</span><span>有问题欢迎加开发者微信反馈：<span class="tips-wx">ARoomofOneisOwn</span></span></li>
@@ -730,30 +708,6 @@
       </button>
     </aside>
 
-    <!-- ============ 登录弹窗（邮箱验证码） ============ -->
-    <div class="modal-wrap" id="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
-      <div class="modal">
-        <button class="x" data-close-modal aria-label="关闭">✕</button>
-        <div class="modal-icon" aria-hidden="true">
-          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>
-        </div>
-        <h2 id="login-title">把收听记录带在身边</h2>
-        <p class="sub" id="login-sub">翻译过的播客会保存在这个浏览器里，随时回来接着阅读、接着听。现在先以游客身份开始就好。</p>
-        <form id="login-form">
-          <div class="field" id="email-field">
-            <label for="login-email">邮箱地址</label>
-            <input type="email" id="login-email" autocomplete="email" required />
-          </div>
-          <div class="field" id="code-field" hidden>
-            <label for="login-code">验证码</label>
-            <input type="text" id="login-code" placeholder="请输入邮箱收到的验证码" autocomplete="one-time-code" inputmode="numeric" />
-          </div>
-          <button type="submit" class="submit" id="login-submit">发送验证码</button>
-        </form>
-        <button type="button" class="alt" id="login-back" hidden>换个邮箱</button>
-      </div>
-    </div>
-
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script>
       (function () {
@@ -815,13 +769,12 @@
         $("#btn-close-drawer").addEventListener("click", closeDrawer);
         $("#scrim").addEventListener("click", closeDrawer);
 
-        /* 首页右上角：无历史「登录」，有历史「进入我的历史」 */
+        /* 首页右上角：进入我的历史 */
         function syncTopButton() {
-          $("#btn-top-action").textContent = history.length ? "进入我的历史" : "登录";
+          $("#btn-top-action").textContent = "进入我的历史";
         }
         $("#btn-top-action").addEventListener("click", function () {
-          if (history.length) { go("workspace"); openDrawer(); }
-          else { openLogin(); }
+          go("workspace"); openDrawer();
         });
 
         /* ---------- 复制 ---------- */
@@ -851,42 +804,8 @@
           this.setAttribute("aria-expanded", tipsOpen ? "true" : "false");
         });
 
-        /* ---------- 登录（邮箱验证码，前端演示） ---------- */
-        var loginStep = "email";
-        function openLogin() {
-          loginStep = "email";
-          $("#email-field").hidden = false;
-          $("#code-field").hidden = true;
-          $("#login-back").hidden = true;
-          $("#login-submit").textContent = "发送验证码";
-          $("#login-sub").textContent = "翻译过的播客会保存在这个浏览器里，随时回来接着阅读、接着听。现在先以游客身份开始就好。";
-          $("#login-modal").classList.add("show");
-          setTimeout(function () { $("#login-email").focus(); }, 60);
-        }
-        function closeModals() { $$(".modal-wrap").forEach(function (m) { m.classList.remove("show"); }); }
-        $$("[data-close-modal]").forEach(function (b) { b.addEventListener("click", closeModals); });
-        $$(".modal-wrap").forEach(function (m) {
-          m.addEventListener("click", function (e) { if (e.target === m) closeModals(); });
-        });
-        $("#btn-open-login").addEventListener("click", openLogin);
-        $("#login-back").addEventListener("click", openLogin);
-        $("#login-form").addEventListener("submit", function (e) {
-          e.preventDefault();
-          if (loginStep === "email") {
-            loginStep = "code";
-            $("#email-field").hidden = true;
-            $("#code-field").hidden = false;
-            $("#login-back").hidden = false;
-            $("#login-submit").textContent = "登录";
-            $("#login-sub").textContent = "验证码已发送到 " + $("#login-email").value.trim() + "，输入验证码完成登录。";
-            setTimeout(function () { $("#login-code").focus(); }, 60);
-          } else {
-            closeModals();
-            toast("先以游客身份继续听吧");
-          }
-        });
         document.addEventListener("keydown", function (e) {
-          if (e.key === "Escape") { closeModals(); closeDrawer(); $("#timer-menu").classList.remove("show"); }
+          if (e.key === "Escape") { closeDrawer(); $("#timer-menu").classList.remove("show"); }
           var tag = (e.target && e.target.tagName) || "";
           if (e.code === "Space" && currentView === "workspace" &&
               !$("#ws-player").hidden && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "BUTTON") {
@@ -963,8 +882,19 @@
         }
         renderSubs();
 
-        /* ---------- 历史（本次打开期间） ---------- */
+        /* ---------- 历史（保存在这个浏览器） ---------- */
+        var HISTORY_KEY = "odczyt-history-v1";
         var history = [];
+        try {
+          var savedHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+          if (Array.isArray(savedHistory)) history = savedHistory;
+        } catch (err) { history = []; }
+        function saveHistory() {
+          try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 20))); }
+          catch (err) {
+            try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 5))); } catch (e) {}
+          }
+        }
         function renderHistory() {
           var box = $("#hist-list");
           if (!history.length) {
@@ -984,7 +914,7 @@
           if (del) {
             e.stopPropagation();
             history.splice(+del.getAttribute("data-del"), 1);
-            renderHistory(); syncTopButton();
+            saveHistory(); renderHistory(); syncTopButton();
             toast("已删除这条历史");
             return;
           }
@@ -1001,7 +931,8 @@
             ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
           history = history.filter(function (h) { return h.title !== title; });
           history.unshift({ title: title, pod: pod, when: when, result: result || null });
-          syncTopButton();
+          history = history.slice(0, 20);
+          saveHistory(); syncTopButton();
         }
 
         /* ---------- 翻译流程（真实后端） ---------- */
