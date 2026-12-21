@@ -20,7 +20,8 @@ const TRANSLATE_CONCURRENCY = 6;
 export default {
   async fetch(request, env, ctx) {
     const reqOrigin = request.headers.get("Origin") || "";
-    const origin = /^https:\/\/(piggggycat\.github\.io|odczyt[a-z0-9-]*\.pages\.dev)/.test(reqOrigin) && reqOrigin.split("/").length === 3 ? reqOrigin : (env.ALLOWED_ORIGIN || "https://piggggycat.github.io");
+    const originOk = reqOrigin === "https://piggggycat.github.io" || (reqOrigin.startsWith("https://odczyt") && reqOrigin.endsWith(".pages.dev"));
+    const origin = originOk ? reqOrigin : (env.ALLOWED_ORIGIN || "https://piggggycat.github.io");
     const cors = {
       "Access-Control-Allow-Origin": origin,
       "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
@@ -58,7 +59,7 @@ export default {
       const id = String(body?.episodeId || "").replace(/[^a-zA-Z0-9-]/g, "").slice(0, 60);
       const result = body?.result;
       if (!id || !result || !Array.isArray(result.segments) || !result.segments.length || result.segments.length > 800
-          || !/^https:\/\/media\.xyzcdn\.net\//.test(String(result.audioUrl || ""))) {
+          || !String(result.audioUrl || "").startsWith("https://media.xyzcdn.net/")) {
         return json({ error: "bad_cache", message: "缓存内容不对" }, 400, cors);
       }
       ctx.waitUntil(cachePut(env, id, { ...result, cached: false }));
@@ -66,7 +67,7 @@ export default {
     }
 
     const episodeId = parseEpisodeId(body?.url || "");
-    const directAudio = typeof body?.audioUrl === "string" && /^https:\/\/media\.xyzcdn\.net\//.test(body.audioUrl) ? body.audioUrl : "";
+    const directAudio = typeof body?.audioUrl === "string" && body.audioUrl.startsWith("https://media.xyzcdn.net/") ? body.audioUrl : "";
     if (!episodeId && !directAudio) {
       return json({ error: "bad_url", message: "请粘贴小宇宙单集链接（episode 链接，不是播客主页）" }, 400, cors);
     }
@@ -117,8 +118,10 @@ function json(obj, status, cors) {
   return new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8", ...cors } });
 }
 function parseEpisodeId(input) {
-  const m = String(input).match(/xiaoyuzhoufm\.com\/episode\/([a-zA-Z0-9]+)/);
-  return m ? m[1] : null;
+  const parts = String(input).split("xiaoyuzhoufm.com/episode/");
+  if (parts.length < 2) return null;
+  const id = parts[1].split("/")[0].split("?")[0].split("#")[0];
+  return /^[a-zA-Z0-9]+/.test(id) ? id.match(/^[a-zA-Z0-9]+/)[0] : null;
 }
 
 // --- Xiaoyuzhou episode resolution (public page, no login) --------------------
@@ -142,10 +145,12 @@ async function resolveEpisode(episodeId) {
   let audioUrl = "";
   let duration = 0;
 
-  const nextData = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
-  if (nextData) {
+  const ndStart = html.indexOf("__NEXT_DATA__");
+  const ndJsonStart = ndStart >= 0 ? html.indexOf(">", ndStart) + 1 : -1;
+  const ndJsonEnd = ndJsonStart > 0 ? html.indexOf("</" + "script>", ndJsonStart) : -1;
+  if (ndJsonStart > 0 && ndJsonEnd > ndJsonStart) {
     try {
-      const found = findEpisodeFields(JSON.parse(nextData[1]));
+      const found = findEpisodeFields(JSON.parse(html.slice(ndJsonStart, ndJsonEnd)));
       title = found.title || title;
       cover = found.cover || cover;
       podcast = found.podcast || podcast;
@@ -154,22 +159,32 @@ async function resolveEpisode(episodeId) {
     } catch { /* fall through to regex */ }
   }
   if (!audioUrl) {
-    const m = html.match(/https?:\\?\/\\?\/media\.xyzcdn\.net\\?\/[^\s"'<>\\]+?\.(?:m4a|mp3)[^\s"'<>\\]*/);
-    if (m) audioUrl = m[0].replace(/\\\//g, "/");
+    const ai = html.indexOf("media.xyzcdn.net");
+    if (ai > 0) {
+      let end = ai;
+      const stopChars = [" ", String.fromCharCode(34), String.fromCharCode(39), "<", ">"];
+      while (end < html.length && !stopChars.includes(html[end])) end++;
+      audioUrl = "https://" + html.slice(ai, end).split(String.fromCharCode(92) + "/").join("/");
+    }
   }
   if (!audioUrl) throw new AppError("audio_not_found", "没找到这一集的音频，可能是付费或下架单集", 422);
   return { title: cleanTitle(title), podcast, cover, audioUrl, duration };
 }
 
 function metaContent(html, prop) {
-  const m = html.match(new RegExp("<meta[^>]+property=[\"']" + prop + "[\"'][^>]+content=[\"']([^\"']*)[\"']"))
-        || html.match(new RegExp("<meta[^>]+content=[\"']([^\"']*)[\"'][^>]+property=[\"']" + prop + "[\"']"));
-  return m ? decodeEntities(m[1]) : "";
+  const i = html.indexOf(prop);
+  if (i < 0) return "";
+  const ci = html.indexOf("content=", i);
+  if (ci < 0) return "";
+  const q = html[ci + 8];
+  const vs = ci + 9;
+  const ve = html.indexOf(q, vs);
+  return ve > vs ? decodeEntities(html.slice(vs, ve)) : "";
 }
 function decodeEntities(s) {
   return s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 }
-function cleanTitle(t) { return t.replace(/\s*[|｜-]\s*小宇宙.*/, "").trim(); }
+function cleanTitle(t) { return t.replace(/ *[|｜-] *小宇宙.*/, "").trim(); }
 
 function findEpisodeFields(root) {
   const out = { title: "", cover: "", podcast: "", audioUrl: "", duration: 0 };
@@ -195,6 +210,9 @@ function findEpisodeFields(root) {
   return out;
 }
 
+function cleanKey(env) {
+  return String(env.SILICONFLOW_API_KEY).split(" ").join("").split(String.fromCharCode(10)).join("").split(String.fromCharCode(13)).join("").split(String.fromCharCode(9)).join("");
+}
 // --- SiliconFlow transcription -------------------------------------------------
 async function transcribe(env, audioUrl) {
   const audioRes = await fetch(audioUrl, {
@@ -212,21 +230,21 @@ async function transcribe(env, audioUrl) {
 
   const res = await fetch(SF_BASE + "/audio/transcriptions", {
     method: "POST",
-    headers: { Authorization: "Bearer " + String(env.SILICONFLOW_API_KEY).replace(/\s+/g, "") },
+    headers: { Authorization: "Bearer " + cleanKey(env) },
     body: form,
   });
   if (res.status === 429) throw new AppError("quota", "今天的免费额度用完了，明天再来听这一集", 429);
   if (!res.ok) throw new AppError("transcribe_failed", "转录失败（" + res.status + "），换一集 40 分钟内的试试", 502);
   const data = await res.json().catch(() => ({}));
   // SenseVoice may emit tags like <|en|><|NEUTRAL|><|Speech|> — strip them.
-  return String(data.text || "").replace(/<\|[^|]*\|>/g, "").trim();
+  return String(data.text || "").replace(/<[^>]*>/g, "").trim();
 }
 
 // --- Segmentation + estimated timestamps ---------------------------------------
 function segmentText(text) {
-  const clean = text.replace(/\s+/g, " ").trim();
+  const clean = text.split(String.fromCharCode(10)).join(" ").replace(/ +/g, " ").trim();
   if (!clean) return [];
-  const sentences = clean.match(/[^.!?。！？]+[.!?。！？]+["'”’)]?\s*|[^.!?。！？]+/g) || [clean];
+  const sentences = clean.match(/[^.!?。！？]+[.!?。！？]+["'”’)]? *|[^.!?。！？]+/g) || [clean];
   const lines = [];
   let cur = "";
   for (const s of sentences) {
@@ -240,7 +258,7 @@ function segmentText(text) {
   return lines;
 }
 function estimateDuration(lines) {
-  const words = lines.join(" ").split(/\s+/).length;
+  const words = lines.join(" ").split(" ").length;
   return Math.round(words / 2.5); // ~150 wpm
 }
 function assignTimes(lines, duration) {
@@ -265,13 +283,14 @@ async function translateAll(env, lines) {
     while (idx < batches.length) {
       const start = batches[idx++];
       const slice = lines.slice(start, start + BATCH);
-      const numbered = slice.map((l, j) => "[" + (j + 1) + "] " + l).join("\n");
+      const numbered = slice.map((l, j) => "[" + (j + 1) + "] " + l).join(String.fromCharCode(10));
       try {
         const text = await translateOne(env, numbered, 0, true);
-        const parts = text.split(/\n(?=\[\d+\]\s*)/);
-        for (const part of parts) {
-          const m = part.match(/^\[(\d+)\]\s*([\s\S]*)/);
-          if (m) out[start + Number(m[1]) - 1] = m[2].trim();
+        let curIdx = -1;
+        for (const row of text.split(String.fromCharCode(10))) {
+          const m = row.match(new RegExp("^..([0-9]+).. *(.*)"));
+          if (m) { curIdx = start + Number(m[1]) - 1; out[curIdx] = m[2].trim(); }
+          else if (curIdx >= 0 && row.trim()) out[curIdx] = (out[curIdx] + " " + row.trim()).trim();
         }
       } catch {}
       for (let j = 0; j < slice.length; j++) {
@@ -285,11 +304,11 @@ async function translateAll(env, lines) {
 async function translateOne(env, line, attempt = 0, batched = false) {
   const res = await fetch(SF_BASE + "/chat/completions", {
     method: "POST",
-    headers: { Authorization: "Bearer " + String(env.SILICONFLOW_API_KEY).replace(/\s+/g, ""), "Content-Type": "application/json" },
+    headers: { Authorization: "Bearer " + cleanKey(env), "Content-Type": "application/json" },
     body: JSON.stringify({
       model: MT_MODEL,
       temperature: 0.2,
-      messages: [{ role: "user", content: batched ? "把下面带编号的英文逐条翻译成中文，保持编号和换行，不要额外解释。\n" + line : "把下面的文本翻译成中文，不要额外解释。\n" + line }],
+      messages: [{ role: "user", content: (batched ? "把下面带编号的英文逐条翻译成中文，保持编号和换行，不要额外解释。" : "把下面的文本翻译成中文，不要额外解释。") + String.fromCharCode(10) + line }],
     }),
   });
   if (res.status === 429 && attempt < 5) {
