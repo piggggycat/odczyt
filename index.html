@@ -869,7 +869,7 @@
           { t: 74, en: "Thanks for listening. I will see you soon.", zh: "谢谢收听，我们很快再见。" }
         ];
         var DURATION = 84;
-        var API_BASE = "https://odczyt-backend.liuhuaijin1208.workers.dev";
+        var API_BASE = location.hostname.endsWith(".pages.dev") ? "" : "https://odczyt-backend.liuhuaijin1208.workers.dev";
         var audioEl = new Audio(); audioEl.preload = "metadata";
         var hasRealAudio = false;
         function fmt(s) {
@@ -994,7 +994,26 @@
           }
           resolveEpisodeClient(url).then(function (ep) {
             var payload = ep || { url: url };
-            return postJson("/api/transcribe", payload, 2);
+            var isMp3 = /\.mp3/.test(payload.audioUrl || "");
+            var parts = isMp3 ? Math.max(1, Math.min(8, Math.ceil((payload.duration || 1800) / 600))) : 1;
+            var texts = new Array(parts).fill("");
+            function doPart(i) {
+              if (i >= parts) return Promise.resolve();
+              var st = $("#t-status");
+              if (st) st.textContent = parts > 1 ? ("正在转录这一集 " + (i + 1) + " / " + parts + " 段") : "正在转录这一集，稍等一下";
+              fill.style.width = Math.round(8 + 40 * i / parts) + "%";
+              var body = Object.assign({}, payload, { part: i, parts: parts });
+              return postJson("/api/transcribe-part", body, 4).then(function (r) {
+                texts[i] = r.text || "";
+                return doPart(i + 1);
+              });
+            }
+            return doPart(0).then(function () {
+              var st = $("#t-status");
+              if (st) st.textContent = "转录好了，正在整理字幕";
+              fill.style.width = "48%";
+              return postJson("/api/build-transcript", Object.assign({}, payload, { text: texts.join(" ") }), 3);
+            });
           }).then(function (data) {
             if (!data.needsTranslation || !data.segments || !data.segments.length) return data;
             var lines = data.segments.map(function (sg) { return sg.en || ""; });
@@ -1279,4 +1298,4 @@
     </script>
   </body>
 </html>
-<!-- odczyt build 2026-12-21-1100 -->
+<!-- odczyt build 2026-12-21-1256 -->
